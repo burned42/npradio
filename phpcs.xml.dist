@@ -18,6 +18,7 @@
     </rule>
 
     <rule ref="PSR12">
+        <exclude name="PSR12.Classes.AnonClassDeclaration.SpaceAfterKeyword" />
         <exclude name="PSR12.Operators.OperatorSpacing.NoSpaceBefore" />
         <exclude name="PSR12.Operators.OperatorSpacing.NoSpaceAfter" />
     </rule>
@@ -32,10 +33,6 @@
     <exclude-pattern>tests/Support/_generated/</exclude-pattern>
 
     <rule ref="PSR2.Methods.MethodDeclaration.Underscore">
-        <exclude-pattern>tests/</exclude-pattern>
-    </rule>
-
-    <rule ref="PSR1.Classes.ClassDeclaration.MultipleClasses">
         <exclude-pattern>tests/</exclude-pattern>
     </rule>
 </ruleset>
