@@ -22,9 +22,18 @@ final class DummyRadioStream extends AbstractRadioStream
         return ['bar'];
     }
 
-    public function getStreamInfo(string $streamName): StreamInfo
+    protected function getHomepageUrl(string $streamName): string
     {
-        return Stub::make(StreamInfo::class);
+        return 'https://example.com';
+    }
+
+    protected function getStreamUrl(string $streamName): string
+    {
+        return 'https://example.com/stream';
+    }
+
+    protected function populateStreamInfo(StreamInfo $streamInfo): void
+    {
     }
 }
 

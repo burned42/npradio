@@ -11,9 +11,6 @@ use DateTimeInterface;
 use Dom\Element;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Throwable;
-
-use function Sentry\captureException;
 
 #[AsTaggedItem(index: self::RADIO_NAME)]
 final class TechnoBase extends AbstractRadioStream
@@ -42,12 +39,14 @@ final class TechnoBase extends AbstractRadioStream
         return substr($streamName, 0, -3);
     }
 
-    private function getHomepageUrl(string $streamName): string
+    #[Override]
+    protected function getHomepageUrl(string $streamName): string
     {
         return 'https://www.'.strtolower($streamName);
     }
 
-    private function getStreamUrl(string $streamName): string
+    #[Override]
+    protected function getStreamUrl(string $streamName): string
     {
         $fileName = self::AVAILABLE_STREAMS[$streamName];
 
@@ -67,27 +66,7 @@ final class TechnoBase extends AbstractRadioStream
     }
 
     #[Override]
-    public function getStreamInfo(string $streamName): StreamInfo
-    {
-        $this->assertValidStreamName($streamName);
-
-        $streamInfo = new StreamInfo(
-            self::RADIO_NAME,
-            $streamName,
-            $this->getHomepageUrl($streamName),
-            $this->getStreamUrl($streamName),
-        );
-
-        try {
-            $streamInfo = $this->addTrackAndShowInfo($streamName, $streamInfo);
-        } catch (Throwable $t) {
-            captureException($t);
-        }
-
-        return $streamInfo;
-    }
-
-    public function addTrackAndShowInfo(string $streamName, StreamInfo $streamInfo): StreamInfo
+    protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
         $dom = $this->getHttpDataFetcher()->getXmlDom(self::URL);
 
@@ -96,14 +75,14 @@ final class TechnoBase extends AbstractRadioStream
         $radioNodes = $dom->querySelectorAll('weareone > radio');
         foreach ($radioNodes as $radioNode) {
             $name = $radioNode->querySelector('name')?->textContent;
-            if ($this->getStreamNameWithoutSuffix($streamName) === $name) {
+            if ($this->getStreamNameWithoutSuffix($streamInfo->streamName) === $name) {
                 $streamInfoNode = $radioNode;
                 break;
             }
         }
 
         if (!$streamInfoNode instanceof Element) {
-            return $streamInfo;
+            return;
         }
 
         $streamInfo->moderator = $this->getTextContent($streamInfoNode, 'moderator');
@@ -122,8 +101,6 @@ final class TechnoBase extends AbstractRadioStream
             $streamInfo->showStartTime = $startTime;
             $streamInfo->showEndTime = $endTime;
         }
-
-        return $streamInfo;
     }
 
     private function getTextContent(Element $node, string $name): ?string

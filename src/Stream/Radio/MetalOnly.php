@@ -12,9 +12,6 @@ use Dom\Element;
 use Override;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Throwable;
-
-use function Sentry\captureException;
 
 #[AsTaggedItem(index: self::RADIO_NAME)]
 final class MetalOnly extends AbstractRadioStream
@@ -43,27 +40,19 @@ final class MetalOnly extends AbstractRadioStream
     }
 
     #[Override]
-    public function getStreamInfo(string $streamName): StreamInfo
+    protected function getHomepageUrl(string $streamName): string
     {
-        $this->assertValidStreamName($streamName);
-
-        $streamInfo = new StreamInfo(
-            self::RADIO_NAME,
-            $streamName,
-            self::URL,
-            self::STREAM_URL,
-        );
-
-        try {
-            $streamInfo = $this->addTrackAndShowInfo($streamInfo);
-        } catch (Throwable $t) {
-            captureException($t);
-        }
-
-        return $streamInfo;
+        return self::URL;
     }
 
-    public function addTrackAndShowInfo(StreamInfo $streamInfo): StreamInfo
+    #[Override]
+    protected function getStreamUrl(string $streamName): string
+    {
+        return self::STREAM_URL;
+    }
+
+    #[Override]
+    protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
         $dom = $this->getHttpDataFetcher()->getHtmlDom(self::URL.self::URL_INFO_PATH);
 
@@ -182,7 +171,5 @@ final class MetalOnly extends AbstractRadioStream
             $streamInfo->showStartTime = $startTime;
             $streamInfo->showEndTime = $endTime;
         }
-
-        return $streamInfo;
     }
 }

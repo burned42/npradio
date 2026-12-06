@@ -8,9 +8,6 @@ use App\Stream\AbstractRadioStream;
 use App\Stream\StreamInfo;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Throwable;
-
-use function Sentry\captureException;
 
 #[AsTaggedItem(index: self::RADIO_NAME)]
 final class RadioGalaxy extends AbstractRadioStream
@@ -48,43 +45,31 @@ final class RadioGalaxy extends AbstractRadioStream
     }
 
     #[Override]
-    public function getStreamInfo(string $streamName): StreamInfo
+    protected function getHomepageUrl(string $streamName): string
     {
-        $this->assertValidStreamName($streamName);
-
-        $streamInfo = new StreamInfo(
-            self::RADIO_NAME,
-            $streamName,
-            self::HOMEPAGE_URLS[$streamName],
-            self::STREAM_URLS[$streamName],
-        );
-
-        try {
-            $streamInfo = $this->addTrackAndShowInfo($streamName, $streamInfo);
-        } catch (Throwable $t) {
-            captureException($t);
-        }
-
-        return $streamInfo;
+        return self::HOMEPAGE_URLS[$streamName];
     }
 
-    public function addTrackAndShowInfo(string $streamName, StreamInfo $streamInfo): StreamInfo
+    #[Override]
+    protected function getStreamUrl(string $streamName): string
     {
-        $url = self::INFO_URLS_BY_STREAM[$streamName];
+        return self::STREAM_URLS[$streamName];
+    }
+
+    #[Override]
+    protected function populateStreamInfo(StreamInfo $streamInfo): void
+    {
+        $url = self::INFO_URLS_BY_STREAM[$streamInfo->streamName];
         $data = $this->getHttpDataFetcher()->getJsonData($url);
 
         if (!is_array($data[37])) {
-            return $streamInfo;
+            return;
         }
 
         $data = $data[37];
 
-        if (
-            array_key_exists('playlist', $data)
-            && is_array($data['playlist'])
-            && [] !== $data['playlist']
-        ) {
-            $current = array_shift($data['playlist']);
+        if (is_array($data['playlist'] ?? null)) {
+            $current = array_first($data['playlist']);
             if (
                 is_array($current)
                 && is_string($current['interpret'] ?? null)
@@ -96,7 +81,7 @@ final class RadioGalaxy extends AbstractRadioStream
         }
 
         if (!is_array($data['show'])) {
-            return $streamInfo;
+            return;
         }
 
         if (is_string($data['show']['title'] ?? null)) {
@@ -110,7 +95,5 @@ final class RadioGalaxy extends AbstractRadioStream
                 trim($data['show']['host'])
             );
         }
-
-        return $streamInfo;
     }
 }

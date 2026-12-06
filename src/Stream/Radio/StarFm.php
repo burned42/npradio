@@ -8,9 +8,6 @@ use App\Stream\AbstractRadioStream;
 use App\Stream\StreamInfo;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Throwable;
-
-use function Sentry\captureException;
 
 #[AsTaggedItem(index: self::RADIO_NAME)]
 final class StarFm extends AbstractRadioStream
@@ -50,29 +47,21 @@ final class StarFm extends AbstractRadioStream
     }
 
     #[Override]
-    public function getStreamInfo(string $streamName): StreamInfo
+    protected function getHomepageUrl(string $streamName): string
     {
-        $this->assertValidStreamName($streamName);
-
-        $streamInfo = new StreamInfo(
-            self::RADIO_NAME,
-            $streamName,
-            self::HOMEPAGE_URL,
-            self::STREAM_URLS[$streamName],
-        );
-
-        try {
-            $streamInfo = $this->addTrackInfo($streamName, $streamInfo);
-        } catch (Throwable $t) {
-            captureException($t);
-        }
-
-        return $streamInfo;
+        return self::HOMEPAGE_URL;
     }
 
-    private function addTrackInfo(string $streamName, StreamInfo $streamInfo): StreamInfo
+    #[Override]
+    protected function getStreamUrl(string $streamName): string
     {
-        $url = self::STREAM_INFO_BASE_URL.self::STREAM_INFO_URL_PATHS[$streamName];
+        return self::STREAM_URLS[$streamName];
+    }
+
+    #[Override]
+    protected function populateStreamInfo(StreamInfo $streamInfo): void
+    {
+        $url = self::STREAM_INFO_BASE_URL.self::STREAM_INFO_URL_PATHS[$streamInfo->streamName];
         $data = $this->getHttpDataFetcher()->getJsonData($url);
 
         $track = $data['song'] ?? null;
@@ -83,7 +72,5 @@ final class StarFm extends AbstractRadioStream
         if (is_string($artist) && '' !== $artist) {
             $streamInfo->artist = $artist;
         }
-
-        return $streamInfo;
     }
 }

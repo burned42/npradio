@@ -8,9 +8,6 @@ use App\Stream\AbstractRadioStream;
 use App\Stream\StreamInfo;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Throwable;
-
-use function Sentry\captureException;
 
 #[AsTaggedItem(index: self::RADIO_NAME)]
 final class SlayRadio extends AbstractRadioStream
@@ -39,27 +36,19 @@ final class SlayRadio extends AbstractRadioStream
     }
 
     #[Override]
-    public function getStreamInfo(string $streamName): StreamInfo
+    protected function getHomepageUrl(string $streamName): string
     {
-        $this->assertValidStreamName($streamName);
-
-        $streamInfo = new StreamInfo(
-            self::RADIO_NAME,
-            $streamName,
-            self::URL,
-            self::STREAM_URL,
-        );
-
-        try {
-            $streamInfo = $this->addTrackInfo($streamInfo);
-        } catch (Throwable $t) {
-            captureException($t);
-        }
-
-        return $streamInfo;
+        return self::URL;
     }
 
-    public function addTrackInfo(StreamInfo $streamInfo): StreamInfo
+    #[Override]
+    protected function getStreamUrl(string $streamName): string
+    {
+        return self::STREAM_URL;
+    }
+
+    #[Override]
+    protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
         $url = self::URL.self::API_PATH;
         $data = $this->getHttpDataFetcher()->getJsonData($url);
@@ -72,7 +61,5 @@ final class SlayRadio extends AbstractRadioStream
             $streamInfo->artist = $data['data']['artist'];
             $streamInfo->track = $data['data']['title'];
         }
-
-        return $streamInfo;
     }
 }

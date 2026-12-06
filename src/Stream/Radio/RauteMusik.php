@@ -9,9 +9,6 @@ use App\Stream\StreamInfo;
 use DateTimeImmutable;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
-use Throwable;
-
-use function Sentry\captureException;
 
 #[AsTaggedItem(index: self::RADIO_NAME)]
 final class RauteMusik extends AbstractRadioStream
@@ -57,12 +54,14 @@ final class RauteMusik extends AbstractRadioStream
         );
     }
 
-    private function getHomepageUrl(string $streamName): string
+    #[Override]
+    protected function getHomepageUrl(string $streamName): string
     {
         return self::BASE_URL.$this->getStreamNameForUrl($streamName);
     }
 
-    private function getStreamUrl(string $streamName): string
+    #[Override]
+    protected function getStreamUrl(string $streamName): string
     {
         return 'https://'.$this->getStreamNameForUrl($streamName).'-high.rautemusik.fm';
     }
@@ -80,25 +79,10 @@ final class RauteMusik extends AbstractRadioStream
     }
 
     #[Override]
-    public function getStreamInfo(string $streamName): StreamInfo
+    protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
-        $this->assertValidStreamName($streamName);
-
-        $streamInfo = new StreamInfo(
-            self::RADIO_NAME,
-            $streamName,
-            $this->getHomepageUrl($streamName),
-            $this->getStreamUrl($streamName),
-        );
-
-        try {
-            $streamInfo = $this->addTrackInfo($streamInfo);
-            $streamInfo = $this->addShowInfo($streamInfo);
-        } catch (Throwable $t) {
-            captureException($t);
-        }
-
-        return $streamInfo;
+        $this->addTrackInfo($streamInfo);
+        $this->addShowInfo($streamInfo);
     }
 
     /**
@@ -122,16 +106,16 @@ final class RauteMusik extends AbstractRadioStream
         );
     }
 
-    private function addTrackInfo(StreamInfo $streamInfo): StreamInfo
+    private function addTrackInfo(StreamInfo $streamInfo): void
     {
         $streamName = $this->getStreamNameForUrl($streamInfo->streamName);
         $data = $this->getApiData('/streams/'.$streamName.'/tracks/');
 
         if (!is_array($data['items'] ?? null)) {
-            return $streamInfo;
+            return;
         }
 
-        $currentTrack = $data['items'][0] ?? null;
+        $currentTrack = array_first($data['items']);
         if (
             is_array($currentTrack)
             && is_array($currentTrack['track'] ?? null)
@@ -142,35 +126,28 @@ final class RauteMusik extends AbstractRadioStream
             $streamInfo->track = $currentTrack['track']['name'];
             $streamInfo->artist = $currentTrack['artist']['name'];
         }
-
-        return $streamInfo;
     }
 
-    private function addShowInfo(StreamInfo $streamInfo): StreamInfo
+    private function addShowInfo(StreamInfo $streamInfo): void
     {
         $streamName = $this->getStreamNameForUrl($streamInfo->streamName);
         $data = $this->getApiData('/streams_onair/');
 
         if (!is_array($data['items'] ?? null)) {
-            return $streamInfo;
+            return;
         }
 
-        $streamData = array_filter(
+        $currentStreamData = array_find(
             $data['items'],
-            static fn ($stream): bool => is_array($stream) && $streamName === ($stream['id'] ?? null)
+            static fn (mixed $stream): bool => is_array($stream) && $streamName === ($stream['id'] ?? null)
         );
-        if (1 !== count($streamData)) {
-            return $streamInfo;
-        }
-
-        $currentStreamData = array_shift($streamData);
         if (!is_array($currentStreamData)) {
-            return $streamInfo;
+            return;
         }
 
         $currentShow = $currentStreamData['show'] ?? null;
         if (!is_array($currentShow)) {
-            return $streamInfo;
+            return;
         }
 
         $startTime = $currentShow['start_time'] ?? null;
@@ -188,7 +165,7 @@ final class RauteMusik extends AbstractRadioStream
             !is_array($currentShow['moderator'])
             || !is_string($currentShow['moderator']['username'] ?? null)
         ) {
-            return $streamInfo;
+            return;
         }
 
         $moderator = $currentShow['moderator']['username'];
@@ -206,7 +183,5 @@ final class RauteMusik extends AbstractRadioStream
             }
         }
         $streamInfo->moderator = $moderator;
-
-        return $streamInfo;
     }
 }

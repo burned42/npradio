@@ -7,6 +7,9 @@ namespace App\Stream;
 use App\DataFetcher\HttpDataFetcherInterface;
 use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Throwable;
+
+use function Sentry\captureException;
 
 #[AutoconfigureTag]
 abstract class AbstractRadioStream
@@ -19,6 +22,26 @@ abstract class AbstractRadioStream
     final protected function getHttpDataFetcher(): HttpDataFetcherInterface
     {
         return $this->httpDataFetcher;
+    }
+
+    final public function getStreamInfo(string $streamName): StreamInfo
+    {
+        $this->assertValidStreamName($streamName);
+
+        $streamInfo = new StreamInfo(
+            static::getRadioName(),
+            $streamName,
+            $this->getHomepageUrl($streamName),
+            $this->getStreamUrl($streamName),
+        );
+
+        try {
+            $this->populateStreamInfo($streamInfo);
+        } catch (Throwable $t) {
+            captureException($t);
+        }
+
+        return $streamInfo;
     }
 
     final protected function assertValidStreamName(string $streamName): void
@@ -35,5 +58,9 @@ abstract class AbstractRadioStream
      */
     abstract public function getAvailableStreams(): array;
 
-    abstract public function getStreamInfo(string $streamName): StreamInfo;
+    abstract protected function getHomepageUrl(string $streamName): string;
+
+    abstract protected function getStreamUrl(string $streamName): string;
+
+    abstract protected function populateStreamInfo(StreamInfo $streamInfo): void;
 }
