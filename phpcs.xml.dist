@@ -29,7 +29,7 @@
     <file>tests/</file>
 
     <exclude-pattern>config/reference\.php$</exclude-pattern>
-    <exclude-pattern>tests/_support/</exclude-pattern>
+    <exclude-pattern>tests/Support/_generated/</exclude-pattern>
 
     <rule ref="PSR2.Methods.MethodDeclaration.Underscore">
         <exclude-pattern>tests/</exclude-pattern>
