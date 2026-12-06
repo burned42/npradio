@@ -112,7 +112,12 @@ function resetLocalStreamSelection()
 
 function showSettings()
 {
-    document.getElementById('stream_infos').innerHTML = '';
+    const settings = document.getElementById('settings');
+    if (settings.childElementCount > 0) {
+        return;
+    }
+
+    document.getElementById('stream_infos').classList.add('d-none');
     clearInterval(updateInterval);
 
     const preselectStreams = [];
@@ -151,11 +156,10 @@ function showSettings()
         });
     });
 
-    const settings = document.getElementById('settings');
     settings.appendChild(settingsElement);
 
     document.getElementById('button-settings-save').onclick = saveSettings;
-    document.getElementById('button-settings-back').onclick = showStreamInfo;
+    document.getElementById('button-settings-back').onclick = closeSettings;
     document.getElementById('button-settings-reset').onclick = resetLocalStreamSelection;
 
     new Sortable(streamSettingList, {
@@ -185,9 +189,21 @@ function isPlayingStream(radioName, streamName)
         && nowPlayingRadioStream?.[1] === streamName;
 }
 
+function closeSettings()
+{
+    const streamSelection = document.getElementById('stream_selection');
+    if (streamSelection) {
+        Sortable.get(streamSelection)?.destroy();
+    }
+
+    document.getElementById('settings').innerHTML = '';
+    document.getElementById('stream_infos').classList.remove('d-none');
+
+    setUpdateInterval();
+}
+
 function showStreamInfo()
 {
-    document.getElementById('settings').innerHTML = '';
     document.getElementById('stream_infos').innerHTML = '';
 
     radioStreams = localStreamSelection.map(stream => new RadioStream(
@@ -202,7 +218,7 @@ function showStreamInfo()
         }
     ));
 
-    setUpdateInterval();
+    closeSettings();
 }
 
 function setAvailableRadioStreams()
@@ -224,7 +240,7 @@ function setAvailableRadioStreams()
 
 function setUpdateInterval()
 {
-    if (document.getElementById('settings').innerHTML !== '') {
+    if (document.getElementById('settings').childElementCount > 0) {
         return;
     }
 
