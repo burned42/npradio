@@ -218,7 +218,7 @@ function setAvailableRadioStreams()
         .then(radios => Promise.all(
             radios.map(radio =>
                 fetch('/api/radios/' + encodeURIComponent(radio) + '/streams')
-                    .then(response => response.ok ? response.json() : [])
+                    .then(response => response.ok ? response.json() : Promise.reject())
                     .then(streams => streams.map(stream => [radio, stream]))
             )
         ))
