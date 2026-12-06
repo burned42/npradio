@@ -21,16 +21,10 @@ final class MetalOnly extends AbstractRadioStream
     private const string URL_INFO_PATH = '/sendeplan.html';
     private const string STREAM_URL = 'https://metal-only.streampanel.cloud/stream';
 
-    private const string METAL_ONLY = 'Metal Only';
-    /** @var string[] */
-    private const array AVAILABLE_STREAMS = [
-        self::METAL_ONLY,
-    ];
-
     #[Override]
     public function getAvailableStreams(): array
     {
-        return self::AVAILABLE_STREAMS;
+        return [self::RADIO_NAME];
     }
 
     #[Override]

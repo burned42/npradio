@@ -17,16 +17,10 @@ final class SlayRadio extends AbstractRadioStream
     private const string API_PATH = '/api.php?query=nowplaying';
     private const string STREAM_URL = 'http://relay3.slayradio.org:8000';
 
-    private const string SLAYRADIO = 'SLAY Radio';
-    /** @var string[] */
-    private const array AVAILABLE_STREAMS = [
-        self::SLAYRADIO,
-    ];
-
     #[Override]
     public function getAvailableStreams(): array
     {
-        return self::AVAILABLE_STREAMS;
+        return [self::RADIO_NAME];
     }
 
     #[Override]
