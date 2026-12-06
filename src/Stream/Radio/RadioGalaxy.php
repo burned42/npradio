@@ -70,7 +70,7 @@ final class RadioGalaxy extends AbstractRadioStream
         }
 
         if (is_string($data['show']['title'] ?? null)) {
-            $streamInfo->show = trim($data['show']['title']);
+            $streamInfo->show = $data['show']['title'];
         }
 
         if (is_string($data['show']['host'] ?? null)) {

@@ -85,11 +85,11 @@ final class TechnoBase extends AbstractRadioStream
             return;
         }
 
-        $streamInfo->moderator = $this->getTextContent($streamInfoNode, 'moderator');
-        $streamInfo->show = $this->getTextContent($streamInfoNode, 'show');
-        $streamInfo->genre = $this->getTextContent($streamInfoNode, 'style');
-        $streamInfo->artist = $this->getTextContent($streamInfoNode, 'artist');
-        $streamInfo->track = $this->getTextContent($streamInfoNode, 'song');
+        $streamInfo->moderator = $streamInfoNode->querySelector('moderator')?->textContent;
+        $streamInfo->show = $streamInfoNode->querySelector('show')?->textContent;
+        $streamInfo->genre = $streamInfoNode->querySelector('style')?->textContent;
+        $streamInfo->artist = $streamInfoNode->querySelector('artist')?->textContent;
+        $streamInfo->track = $streamInfoNode->querySelector('song')?->textContent;
 
         $startTime = $this->getTimeContent($streamInfoNode, 'starttime');
         $endTime = $this->getTimeContent($streamInfoNode, 'endtime');
@@ -103,22 +103,15 @@ final class TechnoBase extends AbstractRadioStream
         }
     }
 
-    private function getTextContent(Element $node, string $name): ?string
+    private function getTimeContent(Element $node, string $name): ?DateTimeInterface
     {
-        $content = trim(
-            $node->querySelector($name)->textContent ?? '',
-        );
-        if ('' === $content) {
+        $time = $node->querySelector($name)?->textContent;
+        if (null === $time) {
             return null;
         }
 
-        return $content;
-    }
-
-    private function getTimeContent(Element $node, string $name): ?DateTimeInterface
-    {
-        $time = $this->getTextContent($node, $name);
-        if (!is_string($time)) {
+        $time = trim($time);
+        if ('' === $time) {
             return null;
         }
 

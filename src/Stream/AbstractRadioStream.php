@@ -15,13 +15,8 @@ use function Sentry\captureException;
 abstract class AbstractRadioStream
 {
     final public function __construct(
-        private readonly HttpDataFetcherInterface $httpDataFetcher,
+        protected readonly HttpDataFetcherInterface $httpDataFetcher,
     ) {
-    }
-
-    final protected function getHttpDataFetcher(): HttpDataFetcherInterface
-    {
-        return $this->httpDataFetcher;
     }
 
     final public function getStreamInfo(string $streamName): StreamInfo
