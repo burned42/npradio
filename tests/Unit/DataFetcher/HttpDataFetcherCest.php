@@ -6,17 +6,16 @@ namespace Tests\Unit\DataFetcher;
 
 use App\DataFetcher\HttpDataFetcher;
 use App\DataFetcher\HttpDataFetcherInterface;
-use Codeception\Stub;
 use Dom\HTMLDocument;
 use Dom\XMLDocument;
 use DOMException;
 use RuntimeException;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\String\Slugger\AsciiSlugger;
 use Symfony\Component\String\Slugger\SluggerInterface;
-use Symfony\Component\String\UnicodeString;
 use Symfony\Contracts\Cache\CacheInterface;
-use Symfony\Contracts\Cache\ItemInterface;
 use Tests\Support\UnitTester;
 
 final class HttpDataFetcherCest
@@ -26,17 +25,8 @@ final class HttpDataFetcherCest
 
     public function _before(): void
     {
-        $this->cache = Stub::makeEmpty(
-            CacheInterface::class,
-            ['get' => fn ($key, $fn) => $fn(Stub::makeEmpty(ItemInterface::class))]
-        );
-        $this->slugger = Stub::makeEmpty(
-            SluggerInterface::class,
-            ['slug' => fn ($string) => Stub::make(
-                UnicodeString::class,
-                ['toString' => $string]
-            )]
-        );
+        $this->cache = new ArrayAdapter();
+        $this->slugger = new AsciiSlugger();
     }
 
     public function testCanInstantiate(UnitTester $I): void
