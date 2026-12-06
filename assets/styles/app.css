@@ -7,7 +7,7 @@
     --dark: #1a1a1a;
 }
 
-#settings, #stream_infos {
+#stream_infos {
     padding-top: var(--bs-gutter-y);
 }
 
@@ -15,7 +15,7 @@ body {
     background-color: black;
 }
 
-.card, .card-header, .card-footer, .navbar, .selectable_stream {
+.card, .card-header, .card-footer, .selectable_stream {
     border-style: none;
 }
 

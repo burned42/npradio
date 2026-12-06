@@ -1,18 +1,14 @@
 <template id="settings_template">
-    <form>
-        <div class="col">
-            <div class="card">
-                <div class="card-header">
-                    <button class="btn btn-npradio" type="button" id="button-settings-save">&#10003;</button>
-                    &nbsp;<button class="btn btn-secondary" type="button" id="button-settings-back">&#x2715;</button>
-                    &nbsp;<button class="btn btn-danger float-end" type="button" id="button-settings-reset">&#x21bb;</button>
-                </div>
-                <div class="card-body">
-                    <div class="list-group" id="stream_selection"></div>
-                </div>
-            </div>
+    <div class="card">
+        <div class="card-header d-flex gap-2">
+            <button class="btn btn-npradio" type="button" id="button-settings-save">&#10003;</button>
+            <button class="btn btn-secondary" type="button" id="button-settings-back">&#x2715;</button>
+            <button class="btn btn-danger ms-auto" type="button" id="button-settings-reset">&#x21bb;</button>
         </div>
-    </form>
+        <div class="card-body">
+            <div class="list-group" id="stream_selection"></div>
+        </div>
+    </div>
 </template>
 
 <template id="setting_stream_template">
