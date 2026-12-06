@@ -1,21 +1,21 @@
 <template id="card_template">
     <div class="col">
-        <div class="card h-100 placeholder-glow" id="stream_card">
+        <div class="card h-100 placeholder-glow" data-role="stream_card">
             <h5 class="card-header text-nowrap d-flex justify-content-between">
-                <a class="my-auto placeholder col-3" target="_blank" rel="noreferrer" href="#" id="stream_link"></a>
-                <button class="btn btn-dark" name="play_stream" id="stream_button" disabled>&#x25b6</button>
+                <a class="my-auto placeholder col-3" target="_blank" rel="noreferrer" href="#" data-role="stream_link"></a>
+                <button class="btn btn-dark" name="play_stream" data-role="stream_button" disabled>&#x25b6</button>
             </h5>
             <div class="card-body">
-                <strong class="placeholder col-2" id="artist"></strong>
+                <strong class="placeholder col-2" data-role="artist"></strong>
                 <span class="text-muted px-2 px-sm-2 px-md-2 px-lg-2 px-xl-2">-</span>
-                <strong class="placeholder col-2" id="track"></strong>
+                <strong class="placeholder col-2" data-role="track"></strong>
             </div>
-            <div class="card-footer mb-0 d-none" id="show_info">
-                <strong id="show_name"></strong>
-                <span class="d-none" id="show_genre_container"> (<span id="show_genre"></span>)</span>
+            <div class="card-footer mb-0 d-none" data-role="show_info">
+                <strong data-role="show_name"></strong>
+                <span class="d-none" data-role="show_genre_container"> (<span data-role="show_genre"></span>)</span>
                 <hr>
-                mit <strong id="show_moderator"></strong>
-                <span class="d-none" id="show_time_container"> (<span id="show_start_time"></span> - <span id="show_end_time"></span>)</span>
+                mit <strong data-role="show_moderator"></strong>
+                <span class="d-none" data-role="show_time_container"> (<span data-role="show_start_time"></span> - <span data-role="show_end_time"></span>)</span>
             </div>
         </div>
     </div>

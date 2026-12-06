@@ -114,10 +114,11 @@ function showSettings()
     const allStreams = preselectStreams.concat(otherStreams);
     allStreams.map(streamData => {
         const streamElement = document.importNode(streamSettingTemplate.content, true);
-        streamElement.getElementById('radio_name').textContent = streamData[0];
-        streamElement.getElementById('stream_name').textContent = streamData[1];
+        streamElement.querySelector('[data-role="radio_name"]').textContent = streamData[0];
+        streamElement.querySelector('[data-role="stream_name"]').textContent = streamData[1];
         const checkbox = streamElement.querySelector('input[name="stream_setting_selection"]');
-        checkbox.value = streamData[0] + '_' + streamData[1];
+        checkbox.dataset.radio = streamData[0];
+        checkbox.dataset.stream = streamData[1];
         preselectStreams.map(selectedData => {
             if (selectedData[0] === streamData[0] && selectedData[1] === streamData[1]) {
                 checkbox.checked = true;
@@ -150,7 +151,7 @@ function saveSettings()
     const selectedStreams = [];
     for (let i = 0; i < streamSettings.length; i++) {
         if (streamSettings[i].checked) {
-            selectedStreams.push(streamSettings[i].value.split('_'));
+            selectedStreams.push([streamSettings[i].dataset.radio, streamSettings[i].dataset.stream]);
         }
     }
 

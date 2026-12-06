@@ -8,11 +8,11 @@ export default class RadioStream {
         this.requestRunning = false;
 
         const cardContainer = document.importNode(this.template.content, true);
-        this.streamCard = cardContainer.getElementById('stream_card');
+        this.streamCard = cardContainer.querySelector('[data-role="stream_card"]');
         this.streamCardInitialized = false;
 
         if (initializePlaying) {
-            const streamButton = this.streamCard.querySelector('#stream_button');
+            const streamButton = this.streamCard.querySelector('[data-role="stream_button"]');
             streamButton.classList.remove('btn-dark');
             streamButton.classList.add('btn-npradio');
             streamButton.innerHTML = '&#x23f8;';
@@ -53,18 +53,18 @@ export default class RadioStream {
      */
     updateStreamInfoDom(streamInfo)
     {
-        const artistElement = this.streamCard.querySelector('#artist');
-        const trackElement = this.streamCard.querySelector('#track');
+        const artistElement = this.streamCard.querySelector('[data-role="artist"]');
+        const trackElement = this.streamCard.querySelector('[data-role="track"]');
         artistElement.textContent = streamInfo.artist ?? 'n/a';
         trackElement.textContent = streamInfo.track ?? 'n/a';
 
         if (this.streamCardInitialized === false) {
-            const streamLink = this.streamCard.querySelector('#stream_link');
+            const streamLink = this.streamCard.querySelector('[data-role="stream_link"]');
             streamLink.setAttribute('href', streamInfo.homepage);
             streamLink.textContent = streamInfo.stream_name;
             streamLink.classList.remove('placeholder', 'col-3');
 
-            const streamButton = this.streamCard.querySelector('#stream_button');
+            const streamButton = this.streamCard.querySelector('[data-role="stream_button"]');
             streamButton.onclick = () => this.playStreamFn(
                 streamButton,
                 streamInfo.stream_url,
@@ -81,26 +81,26 @@ export default class RadioStream {
             this.streamCardInitialized = true;
         }
 
-        const footer = this.streamCard.querySelector('#show_info');
+        const footer = this.streamCard.querySelector('[data-role="show_info"]');
         if (
             streamInfo.show.name !== null
             && streamInfo.show.moderator !== null
         ) {
-            footer.querySelector('#show_name').textContent = streamInfo.show.name;
+            footer.querySelector('[data-role="show_name"]').textContent = streamInfo.show.name;
             if (streamInfo.show.genre !== null) {
-                footer.querySelector('#show_genre').textContent = streamInfo.show.genre;
-                footer.querySelector('#show_genre_container').classList.remove('d-none');
+                footer.querySelector('[data-role="show_genre"]').textContent = streamInfo.show.genre;
+                footer.querySelector('[data-role="show_genre_container"]').classList.remove('d-none');
             } else {
-                footer.querySelector('#show_genre_container').classList.add('d-none');
+                footer.querySelector('[data-role="show_genre_container"]').classList.add('d-none');
             }
 
-            footer.querySelector('#show_moderator').textContent = streamInfo.show.moderator;
+            footer.querySelector('[data-role="show_moderator"]').textContent = streamInfo.show.moderator;
             if (streamInfo.show.start_time !== null && streamInfo.show.end_time !== null) {
-                footer.querySelector('#show_start_time').textContent = streamInfo.show.start_time;
-                footer.querySelector('#show_end_time').textContent = streamInfo.show.end_time;
-                footer.querySelector('#show_time_container').classList.remove('d-none');
+                footer.querySelector('[data-role="show_start_time"]').textContent = streamInfo.show.start_time;
+                footer.querySelector('[data-role="show_end_time"]').textContent = streamInfo.show.end_time;
+                footer.querySelector('[data-role="show_time_container"]').classList.remove('d-none');
             } else {
-                footer.querySelector('#show_time_container').classList.add('d-none');
+                footer.querySelector('[data-role="show_time_container"]').classList.add('d-none');
             }
 
             footer.classList.remove('d-none');
