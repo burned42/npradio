@@ -12,19 +12,19 @@
         "ext-libxml": "*",
         "ext-zend-opcache": "*",
         "sentry/sentry-symfony": "^5",
-        "symfony/asset": "8.1.*",
-        "symfony/asset-mapper": "8.1.*",
-        "symfony/cache": "8.1.*",
-        "symfony/console": "8.1.*",
-        "symfony/dotenv": "8.1.*",
+        "symfony/asset": "8.2.*",
+        "symfony/asset-mapper": "8.2.*",
+        "symfony/cache": "8.2.*",
+        "symfony/console": "8.2.*",
+        "symfony/dotenv": "8.2.*",
         "symfony/flex": "^2.0",
-        "symfony/framework-bundle": "8.1.*",
-        "symfony/http-client": "8.1.*",
-        "symfony/runtime": "8.1.*",
-        "symfony/serializer": "8.1.*",
-        "symfony/string": "8.1.*",
-        "symfony/twig-bundle": "8.1.*",
-        "symfony/yaml": "8.1.*",
+        "symfony/framework-bundle": "8.2.*",
+        "symfony/http-client": "8.2.*",
+        "symfony/runtime": "8.2.*",
+        "symfony/serializer": "8.2.*",
+        "symfony/string": "8.2.*",
+        "symfony/twig-bundle": "8.2.*",
+        "symfony/yaml": "8.2.*",
         "twig/extra-bundle": "^3.0",
         "twig/twig": "^3.0"
     },
@@ -40,7 +40,7 @@
         "phpstan/phpstan-symfony": "^2.0",
         "rector/rector": "^2.0",
         "squizlabs/php_codesniffer": "^4.0",
-        "symfony/phpunit-bridge": "8.1.*"
+        "symfony/phpunit-bridge": "8.2.*"
     },
     "config": {
         "preferred-install": {
@@ -135,7 +135,7 @@
     "extra": {
         "symfony": {
             "allow-contrib": false,
-            "require": "8.1.*"
+            "require": "8.2.*"
         }
     }
 }
