@@ -53,17 +53,10 @@ export default class RadioStream {
      */
     updateStreamInfoDom(streamInfo)
     {
-        if (streamInfo.artist === null || typeof streamInfo.artist === 'undefined') {
-            streamInfo.artist = 'n/a';
-        }
-        if (streamInfo.track === null || typeof streamInfo.track === 'undefined') {
-            streamInfo.track = 'n/a';
-        }
-
         const artistElement = this.streamCard.querySelector('#artist');
         const trackElement = this.streamCard.querySelector('#track');
-        artistElement.textContent = streamInfo.artist;
-        trackElement.textContent = streamInfo.track;
+        artistElement.textContent = streamInfo.artist ?? 'n/a';
+        trackElement.textContent = streamInfo.track ?? 'n/a';
 
         if (this.streamCardInitialized === false) {
             const streamLink = this.streamCard.querySelector('#stream_link');
@@ -78,7 +71,7 @@ export default class RadioStream {
                 streamInfo.radio_name,
                 streamInfo.stream_name
             );
-            streamButton.attributes.removeNamedItem('disabled');
+            streamButton.disabled = false;
 
             artistElement.classList.remove('placeholder', 'col-2');
             trackElement.classList.remove('placeholder', 'col-2');
