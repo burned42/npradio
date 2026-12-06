@@ -60,11 +60,11 @@ final class StarFm extends AbstractRadioStream
         $data = $this->getHttpDataFetcher()->getJsonData($url);
 
         $track = $data['song'] ?? null;
-        if (is_string($track) && '' !== $track) {
+        if (is_string($track)) {
             $streamInfo->track = $track;
         }
         $artist = $data['artist'] ?? null;
-        if (is_string($artist) && '' !== $artist) {
+        if (is_string($artist)) {
             $streamInfo->artist = $artist;
         }
     }

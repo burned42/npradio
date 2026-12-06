@@ -12,11 +12,21 @@ use Symfony\Component\DependencyInjection\Attribute\Exclude;
 #[Exclude]
 final class StreamInfo implements JsonSerializable
 {
-    public ?string $track = null;
-    public ?string $artist = null;
-    public ?string $show = null;
-    public ?string $genre = null;
-    public ?string $moderator = null;
+    public ?string $track = null {
+        set => self::normalizeString($value);
+    }
+    public ?string $artist = null {
+        set => self::normalizeString($value);
+    }
+    public ?string $show = null {
+        set => self::normalizeString($value);
+    }
+    public ?string $genre = null {
+        set => self::normalizeString($value);
+    }
+    public ?string $moderator = null {
+        set => self::normalizeString($value);
+    }
     public ?DateTimeInterface $showStartTime = null;
     public ?DateTimeInterface $showEndTime = null;
 
@@ -49,5 +59,16 @@ final class StreamInfo implements JsonSerializable
             'track' => $this->track,
             'artist' => $this->artist,
         ];
+    }
+
+    private static function normalizeString(?string $value): ?string
+    {
+        if (null === $value) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return '' === $trimmed ? null : $trimmed;
     }
 }

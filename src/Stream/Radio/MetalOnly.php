@@ -59,27 +59,13 @@ final class MetalOnly extends AbstractRadioStream
         $onairText = $dom->querySelector('div.boxx.onair > div.headline')
             ?->textContent;
         if (preg_match('/^(.*) ist ON AIR$/', $onairText ?? '', $matches)) {
-            $moderator = trim($matches[1]);
-            if ('' !== $moderator) {
-                $streamInfo->moderator = $moderator;
-            }
+            $streamInfo->moderator = $matches[1];
         }
 
-        $show = trim(
-            $dom->querySelector('div.boxx.onair > div.data > div.streaminfo > span.sendung > span')
-                ->textContent ?? ''
-        );
-        if ('' !== $show) {
-            $streamInfo->show = $show;
-        }
-
-        $genre = trim(
-            $dom->querySelector('div.boxx.onair > div.data > div.streaminfo > span.gerne > span')
-                ->textContent ?? ''
-        );
-        if ('' !== $genre) {
-            $streamInfo->genre = $genre;
-        }
+        $streamInfo->show = $dom->querySelector('div.boxx.onair > div.data > div.streaminfo > span.sendung > span')
+            ?->textContent;
+        $streamInfo->genre = $dom->querySelector('div.boxx.onair > div.data > div.streaminfo > span.gerne > span')
+            ?->textContent;
 
         // Check if there is just some default data set for the current show
         $defaultModerators = [
@@ -105,10 +91,10 @@ final class MetalOnly extends AbstractRadioStream
         }
 
         $songInfo = $dom->querySelector('div.boxx.onair > div.data > div.streaminfo > span.track > span')
-            ->textContent ?? '';
+            ?->textContent ?? '';
         if (preg_match('/^(.*) - (.*)$/', $songInfo, $matches)) {
-            $streamInfo->artist = trim($matches[1]);
-            $streamInfo->track = trim($matches[2]);
+            $streamInfo->artist = $matches[1];
+            $streamInfo->track = $matches[2];
         }
 
         // fetch showtime
