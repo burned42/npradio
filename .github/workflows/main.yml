@@ -9,75 +9,28 @@ env:
   SYMFONY_DEPRECATIONS_HELPER: max[total]=0
 
 jobs:
-  lint-yaml:
+  checks:
+    name: ${{ matrix.script }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - lint-yaml
+          - lint-container
+          - lint-twig
+          - php-cs-fixer
+          - phpstan
+          - phpcs
+          - rector
+          - security-check
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ env.PHP_VERSION }}
       - uses: ramsey/composer-install@v4
-      - run: composer lint-yaml
-
-  lint-container:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-      - uses: ramsey/composer-install@v4
-      - run: composer lint-container
-
-  lint-twig:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-      - uses: ramsey/composer-install@v4
-      - run: composer lint-twig
-
-  php-cs-fixer:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-      - uses: ramsey/composer-install@v4
-      - run: composer php-cs-fixer
-
-  phpstan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-      - uses: ramsey/composer-install@v4
-      - run: composer phpstan
-
-  phpcs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-      - uses: ramsey/composer-install@v4
-      - run: composer phpcs
-
-  rector:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-      - uses: ramsey/composer-install@v4
-      - run: composer rector
+      - run: composer ${{ matrix.script }}
 
   codeception:
     runs-on: ubuntu-latest
@@ -90,16 +43,6 @@ jobs:
       - uses: ramsey/composer-install@v4
       - run: composer codeception-coverage-xml
       - uses: codecov/codecov-action@v7
-
-  security-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-      - uses: ramsey/composer-install@v4
-      - run: composer security-check
 
   docker:
     runs-on: ubuntu-latest
