@@ -19,9 +19,6 @@ export default class RadioStream {
         }
 
         document.getElementById('stream_infos').appendChild(cardContainer);
-
-        this.update = this.update.bind(this);
-        this.updateStreamInfoDom = this.updateStreamInfoDom.bind(this);
     }
 
     update()
@@ -34,7 +31,7 @@ export default class RadioStream {
                 .catch(() => {})
                 .finally(() => this.requestRunning = false);
         }
-    };
+    }
 
     /**
      * @param {Object} streamInfo
@@ -82,30 +79,22 @@ export default class RadioStream {
         }
 
         const footer = this.streamCard.querySelector('[data-role="show_info"]');
-        if (
-            streamInfo.show.name !== null
-            && streamInfo.show.moderator !== null
-        ) {
-            footer.querySelector('[data-role="show_name"]').textContent = streamInfo.show.name;
-            if (streamInfo.show.genre !== null) {
-                footer.querySelector('[data-role="show_genre"]').textContent = streamInfo.show.genre;
-                footer.querySelector('[data-role="show_genre_container"]').classList.remove('d-none');
-            } else {
-                footer.querySelector('[data-role="show_genre_container"]').classList.add('d-none');
-            }
-
-            footer.querySelector('[data-role="show_moderator"]').textContent = streamInfo.show.moderator;
-            if (streamInfo.show.start_time !== null && streamInfo.show.end_time !== null) {
-                footer.querySelector('[data-role="show_start_time"]').textContent = streamInfo.show.start_time;
-                footer.querySelector('[data-role="show_end_time"]').textContent = streamInfo.show.end_time;
-                footer.querySelector('[data-role="show_time_container"]').classList.remove('d-none');
-            } else {
-                footer.querySelector('[data-role="show_time_container"]').classList.add('d-none');
-            }
-
-            footer.classList.remove('d-none');
-        } else {
-            footer.classList.add('d-none');
+        const hasShow = streamInfo.show.name !== null && streamInfo.show.moderator !== null;
+        footer.classList.toggle('d-none', !hasShow);
+        if (!hasShow) {
+            return;
         }
-    };
+
+        footer.querySelector('[data-role="show_name"]').textContent = streamInfo.show.name;
+        footer.querySelector('[data-role="show_genre"]').textContent = streamInfo.show.genre ?? '';
+        footer.querySelector('[data-role="show_genre_container"]').classList.toggle('d-none', streamInfo.show.genre === null);
+
+        footer.querySelector('[data-role="show_moderator"]').textContent = streamInfo.show.moderator;
+        const hasShowTime = streamInfo.show.start_time !== null && streamInfo.show.end_time !== null;
+        if (hasShowTime) {
+            footer.querySelector('[data-role="show_start_time"]').textContent = streamInfo.show.start_time;
+            footer.querySelector('[data-role="show_end_time"]').textContent = streamInfo.show.end_time;
+        }
+        footer.querySelector('[data-role="show_time_container"]').classList.toggle('d-none', !hasShowTime);
+    }
 }
