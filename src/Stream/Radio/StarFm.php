@@ -18,11 +18,6 @@ final class StarFm extends AbstractRadioStream
     private const string NUREMBERG = 'STAR FM Nürnberg';
     private const string FROM_HELL = 'STAR FM From Hell';
     /** @var string[] */
-    private const array AVAILABLE_STREAMS = [
-        self::FROM_HELL,
-        self::NUREMBERG,
-    ];
-    /** @var string[] */
     private const array STREAM_URLS = [
         self::FROM_HELL => 'https://stream.starfm.de/fromhell/mp3-192/webseite',
         self::NUREMBERG => 'https://stream.starfm.de/nbg/mp3-192/webseite',
@@ -37,7 +32,7 @@ final class StarFm extends AbstractRadioStream
     #[Override]
     public function getAvailableStreams(): array
     {
-        return self::AVAILABLE_STREAMS;
+        return array_keys(self::STREAM_URLS);
     }
 
     #[Override]
