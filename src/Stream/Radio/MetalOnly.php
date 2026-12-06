@@ -11,10 +11,12 @@ use DateTimeInterface;
 use Dom\Element;
 use Override;
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Throwable;
 
 use function Sentry\captureException;
 
+#[AsTaggedItem(index: self::RADIO_NAME)]
 final class MetalOnly extends AbstractRadioStream
 {
     private const string RADIO_NAME = 'Metal Only';

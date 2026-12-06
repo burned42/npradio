@@ -7,10 +7,12 @@ namespace App\Stream\Radio;
 use App\Stream\AbstractRadioStream;
 use App\Stream\StreamInfo;
 use Override;
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Throwable;
 
 use function Sentry\captureException;
 
+#[AsTaggedItem(index: self::RADIO_NAME)]
 final class RadioGalaxy extends AbstractRadioStream
 {
     private const string RADIO_NAME = 'Radio Galaxy';

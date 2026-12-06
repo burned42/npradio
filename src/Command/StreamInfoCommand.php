@@ -13,25 +13,19 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Formatter\OutputFormatterStyle;
 use Symfony\Component\Console\Helper\TableSeparator;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Traversable;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Contracts\Service\ServiceCollectionInterface;
 
 #[AsCommand(name: 'app:stream-info')]
 final readonly class StreamInfoCommand
 {
-    /** @var array<string, AbstractRadioStream> */
-    private array $radios;
-
     /**
-     * @param Traversable<AbstractRadioStream> $radios
+     * @param ServiceCollectionInterface<AbstractRadioStream> $radios
      */
     public function __construct(
-        #[AutowireIterator(AbstractRadioStream::class, defaultIndexMethod: 'getRadioName')]
-        Traversable $radios,
+        #[AutowireLocator(AbstractRadioStream::class)]
+        private ServiceCollectionInterface $radios,
     ) {
-        /** @var array<string, AbstractRadioStream> $radioArray */
-        $radioArray = iterator_to_array($radios);
-        $this->radios = $radioArray;
     }
 
     public function __invoke(
@@ -93,8 +87,11 @@ final readonly class StreamInfoCommand
 
     private function getRadioClass(string $radioName): AbstractRadioStream
     {
-        return $this->radios[$radioName]
-            ?? throw new InvalidArgumentException('Invalid radio name given: '.$radioName);
+        if (!$this->radios->has($radioName)) {
+            throw new InvalidArgumentException('Invalid radio name given: '.$radioName);
+        }
+
+        return $this->radios->get($radioName);
     }
 
     /**
@@ -103,10 +100,12 @@ final readonly class StreamInfoCommand
     private function getRadioStreamsFromInput(?string $radioName, ?string $streamName): array
     {
         if (!is_string($radioName)) {
-            return array_map(
-                static fn (AbstractRadioStream $radio): array => $radio->getAvailableStreams(),
-                $this->radios
-            );
+            $streamsByRadio = [];
+            foreach ($this->radios as $name => $radio) {
+                $streamsByRadio[$name] = $radio->getAvailableStreams();
+            }
+
+            return $streamsByRadio;
         }
 
         $streams = $this->getRadioClass($radioName)->getAvailableStreams();

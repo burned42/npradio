@@ -8,29 +8,23 @@ use App\Stream\AbstractRadioStream;
 use App\Stream\StreamInfo;
 use InvalidArgumentException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\HttpKernel\Attribute\Serialize;
 use Symfony\Component\Routing\Attribute\Route;
-use Traversable;
+use Symfony\Contracts\Service\ServiceProviderInterface;
 
 use function Sentry\captureException;
 
 final class ApiController extends AbstractController
 {
-    /** @var array<string, AbstractRadioStream> */
-    private readonly array $radios;
-
     /**
-     * @param Traversable<AbstractRadioStream> $radios
+     * @param ServiceProviderInterface<AbstractRadioStream> $radios
      */
     public function __construct(
-        #[AutowireIterator(AbstractRadioStream::class, defaultIndexMethod: 'getRadioName')]
-        Traversable $radios,
+        #[AutowireLocator(AbstractRadioStream::class)]
+        private readonly ServiceProviderInterface $radios,
     ) {
-        /** @var array<string, AbstractRadioStream> $radioArray */
-        $radioArray = iterator_to_array($radios);
-        $this->radios = $radioArray;
     }
 
     /**
@@ -41,7 +35,7 @@ final class ApiController extends AbstractController
     #[Serialize]
     public function getRadioNames(): array
     {
-        return array_keys($this->radios);
+        return array_keys($this->radios->getProvidedServices());
     }
 
     /**
@@ -80,7 +74,10 @@ final class ApiController extends AbstractController
 
     private function getRadioClass(string $radioName): AbstractRadioStream
     {
-        return $this->radios[$radioName]
-            ?? throw new InvalidArgumentException('Invalid radio name given: '.$radioName);
+        if (!$this->radios->has($radioName)) {
+            throw new InvalidArgumentException('Invalid radio name given: '.$radioName);
+        }
+
+        return $this->radios->get($radioName);
     }
 }
