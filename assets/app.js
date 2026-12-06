@@ -53,20 +53,13 @@ function playStream(e, streamUrl, radioName, streamName)
 
 function getNumberOfRunningRequests()
 {
-    let requestsRunning = 0;
-    radioStreams.map(radioStream => {
-        if (radioStream.requestRunning) {
-            requestsRunning++;
-        }
-    });
-
-    return requestsRunning;
+    return radioStreams.filter(radioStream => radioStream.requestRunning).length;
 }
 
 function updateData()
 {
     if (getNumberOfRunningRequests() < 3) {
-        radioStreams.map((radioStream) => radioStream.update());
+        radioStreams.forEach(radioStream => radioStream.update());
 
         const lastUpdated = document.getElementById('last_updated');
         const currentDate = new Date();
@@ -111,21 +104,21 @@ function showSettings()
 
     const streamSettingList = settingsElement.getElementById('stream_selection');
     const streamSettingTemplate = document.getElementById('setting_stream_template');
-    const allStreams = preselectStreams.concat(otherStreams);
-    allStreams.map(streamData => {
-        const streamElement = document.importNode(streamSettingTemplate.content, true);
-        streamElement.querySelector('[data-role="radio_name"]').textContent = streamData[0];
-        streamElement.querySelector('[data-role="stream_name"]').textContent = streamData[1];
-        const checkbox = streamElement.querySelector('input[name="stream_setting_selection"]');
-        checkbox.dataset.radio = streamData[0];
-        checkbox.dataset.stream = streamData[1];
-        preselectStreams.map(selectedData => {
-            if (selectedData[0] === streamData[0] && selectedData[1] === streamData[1]) {
-                checkbox.checked = true;
-            }
-        });
+    [
+        [preselectStreams, true],
+        [otherStreams, false],
+    ].forEach(([streams, checked]) => {
+        streams.forEach(streamData => {
+            const streamElement = document.importNode(streamSettingTemplate.content, true);
+            streamElement.querySelector('[data-role="radio_name"]').textContent = streamData[0];
+            streamElement.querySelector('[data-role="stream_name"]').textContent = streamData[1];
+            const checkbox = streamElement.querySelector('input[name="stream_setting_selection"]');
+            checkbox.dataset.radio = streamData[0];
+            checkbox.dataset.stream = streamData[1];
+            checkbox.checked = checked;
 
-        streamSettingList.appendChild(streamElement);
+            streamSettingList.appendChild(streamElement);
+        });
     });
 
     const settings = document.getElementById('settings');
@@ -146,14 +139,8 @@ function showSettings()
 
 function saveSettings()
 {
-    const streamSettings = document.getElementsByName('stream_setting_selection');
-
-    const selectedStreams = [];
-    for (let i = 0; i < streamSettings.length; i++) {
-        if (streamSettings[i].checked) {
-            selectedStreams.push([streamSettings[i].dataset.radio, streamSettings[i].dataset.stream]);
-        }
-    }
+    const selectedStreams = [...document.querySelectorAll('input[name="stream_setting_selection"]:checked')]
+        .map(checkbox => [checkbox.dataset.radio, checkbox.dataset.stream]);
 
     localStreamSelection = selectedStreams;
     localStorage.streamSelection = JSON.stringify(selectedStreams);
@@ -165,19 +152,13 @@ function showStreamInfo()
 {
     document.getElementById('settings').innerHTML = '';
     document.getElementById('stream_infos').innerHTML = '';
-    radioStreams = [];
 
-    localStreamSelection.map(stream => {
-        let playing = false;
-        if (
-            nowPlayingRadioStream !== null
-            && nowPlayingRadioStream[0] === stream[0]
-            && nowPlayingRadioStream[1] === stream[1]
-        ) {
-            playing = true;
-        }
-        radioStreams.push(new RadioStream(stream[0], stream[1], playing, playStream));
-    });
+    radioStreams = localStreamSelection.map(stream => new RadioStream(
+        stream[0],
+        stream[1],
+        nowPlayingRadioStream?.[0] === stream[0] && nowPlayingRadioStream?.[1] === stream[1],
+        playStream
+    ));
 
     setUpdateInterval();
 }
@@ -237,8 +218,6 @@ function handleKeyPress(event) {
     if (event.shiftKey && event.key === 'ArrowUp') {
         event.preventDefault();
         streamPlayer.volume = Math.min(1, streamPlayer.volume + 0.05);
-
-        return;
     }
 }
 
@@ -281,6 +260,4 @@ window.addEventListener('load', () => {
 document.getElementById('npradio-logo').onclick = showStreamInfo;
 document.getElementById('button-settings').onclick = showSettings;
 
-window.addEventListener('keydown', (event) => {
-    handleKeyPress(event);
-});
+window.addEventListener('keydown', handleKeyPress);
