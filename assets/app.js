@@ -17,35 +17,66 @@ function initializePlayButtonsToPaused()
         playButtons[i].className = 'btn btn-dark';
         playButtons[i].innerHTML = '&#x25b6;';
     }
-    nowPlayingRadioStream = null;
 }
 
-function playStream(e, streamUrl, radioName, streamName)
+function updateMediaSession(streamInfo)
+{
+    if (!('mediaSession' in navigator)) {
+        return;
+    }
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+        title: streamInfo.track ?? streamInfo.stream_name,
+        artist: streamInfo.artist ?? streamInfo.radio_name,
+        album: streamInfo.stream_name,
+        artwork: [
+            { src: '/android-chrome-192x192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/android-chrome-512x512.png', sizes: '512x512', type: 'image/png' },
+        ],
+    });
+}
+
+function playStream(e, streamInfo)
 {
     initializePlayButtonsToPaused();
 
     const wasPaused = streamPlayer.paused;
     streamPlayer.pause();
 
-    if (streamPlayer.getAttribute('src') !== streamUrl || wasPaused === true) {
-        streamPlayer.src = streamUrl;
+    if (streamPlayer.getAttribute('src') !== streamInfo.stream_url || wasPaused === true) {
+        streamPlayer.src = streamInfo.stream_url;
 
         streamPlayer.onpause = () => {
+            if (!streamPlayer.paused) {
+                return;
+            }
+
             e.className = 'btn btn-dark';
             e.innerHTML = '&#x25b6;';
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.playbackState = 'paused';
+            }
         };
         streamPlayer.onplaying = () => {
             e.className = 'btn btn-npradio';
             e.innerHTML = '&#x23f8;';
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.playbackState = 'playing';
+            }
         };
 
         e.className = 'btn btn-npradio';
-        document.getElementById('npradio_title').innerText = streamName;
+        document.getElementById('npradio_title').innerText = streamInfo.stream_name;
         streamPlayer.play()
-            .then(() => nowPlayingRadioStream = [radioName, streamName])
-            .catch(() => {
-                e.className = 'btn btn-warning';
-                nowPlayingRadioStream = null;
+            .then(() => {
+                nowPlayingRadioStream = [streamInfo.radio_name, streamInfo.stream_name];
+                updateMediaSession(streamInfo);
+            })
+            .catch((error) => {
+                if (error?.name !== 'AbortError') {
+                    e.className = 'btn btn-warning';
+                    nowPlayingRadioStream = null;
+                }
             });
     }
 }
@@ -147,6 +178,13 @@ function saveSettings()
     showStreamInfo();
 }
 
+function isPlayingStream(radioName, streamName)
+{
+    return !streamPlayer.paused
+        && nowPlayingRadioStream?.[0] === radioName
+        && nowPlayingRadioStream?.[1] === streamName;
+}
+
 function showStreamInfo()
 {
     document.getElementById('settings').innerHTML = '';
@@ -155,8 +193,13 @@ function showStreamInfo()
     radioStreams = localStreamSelection.map(stream => new RadioStream(
         stream[0],
         stream[1],
-        nowPlayingRadioStream?.[0] === stream[0] && nowPlayingRadioStream?.[1] === stream[1],
-        playStream
+        isPlayingStream(stream[0], stream[1]),
+        playStream,
+        (streamInfo) => {
+            if (isPlayingStream(streamInfo.radio_name, streamInfo.stream_name)) {
+                updateMediaSession(streamInfo);
+            }
+        }
     ));
 
     setUpdateInterval();
@@ -245,6 +288,11 @@ let radioStreams = [];
 let updateInterval = null;
 
 const streamPlayer = document.getElementById('stream_player');
+
+if ('mediaSession' in navigator) {
+    navigator.mediaSession.setActionHandler('play', () => streamPlayer.play().catch(() => {}));
+    navigator.mediaSession.setActionHandler('pause', () => streamPlayer.pause());
+}
 
 window.addEventListener('load', () => {
     setAvailableRadioStreams();

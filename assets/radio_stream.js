@@ -1,9 +1,11 @@
 export default class RadioStream {
     template = document.getElementById('card_template');
 
-    constructor(radioName, streamName, initializePlaying, playStreamFn)
+    constructor(radioName, streamName, initializePlaying, playStreamFn, onUpdateFn = null)
     {
         this.playStreamFn = playStreamFn;
+        this.onUpdateFn = onUpdateFn;
+        this.streamInfo = null;
         this.streamInfoUrl = '/api/radios/' + encodeURIComponent(radioName) + '/streams/' + encodeURIComponent(streamName);
         this.requestRunning = false;
 
@@ -50,6 +52,9 @@ export default class RadioStream {
      */
     updateStreamInfoDom(streamInfo)
     {
+        this.streamInfo = streamInfo;
+        this.onUpdateFn?.(streamInfo);
+
         const artistElement = this.streamCard.querySelector('[data-role="artist"]');
         const trackElement = this.streamCard.querySelector('[data-role="track"]');
         artistElement.textContent = streamInfo.artist ?? 'n/a';
@@ -62,12 +67,7 @@ export default class RadioStream {
             streamLink.classList.remove('placeholder', 'col-3');
 
             const streamButton = this.streamCard.querySelector('[data-role="stream_button"]');
-            streamButton.onclick = () => this.playStreamFn(
-                streamButton,
-                streamInfo.stream_url,
-                streamInfo.radio_name,
-                streamInfo.stream_name
-            );
+            streamButton.onclick = () => this.playStreamFn(streamButton, this.streamInfo);
             streamButton.disabled = false;
 
             artistElement.classList.remove('placeholder', 'col-2');
