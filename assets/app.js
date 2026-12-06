@@ -81,7 +81,7 @@ function updateData()
 
 function resetLocalStreamSelection()
 {
-    localStreamSelection = defaultStreams;
+    localStreamSelection = defaultStreams.slice();
     localStorage.streamSelection = JSON.stringify(defaultStreams);
 
     showStreamInfo();
@@ -211,10 +211,14 @@ function setUpdateInterval()
 }
 
 function handleKeyPress(event) {
+    if (event.target instanceof HTMLInputElement || event.target === streamPlayer) {
+        return;
+    }
+
     if (event.key === ' ') {
         event.preventDefault();
         if (streamPlayer.paused) {
-            if (streamPlayerSrc.getAttribute('src') !== null) {
+            if (streamPlayerSrc.getAttribute('src')) {
                 streamPlayer.play();
             }
         } else {
@@ -251,7 +255,7 @@ const defaultStreams = [
 ];
 let nowPlayingRadioStream = null;
 
-let localStreamSelection = defaultStreams;
+let localStreamSelection = defaultStreams.slice();
 if (localStorage.streamSelection) {
     localStreamSelection = JSON.parse(localStorage.streamSelection);
 }
