@@ -178,9 +178,7 @@ final class RauteMusik extends AbstractRadioStream
                     : null,
                 $coModerators
             ));
-            if (count($coModeratorNames) > 0) {
-                $moderator .= ', '.implode(', ', $coModeratorNames);
-            }
+            $moderator = implode(', ', [$moderator, ...$coModeratorNames]);
         }
         $streamInfo->moderator = $moderator;
     }
