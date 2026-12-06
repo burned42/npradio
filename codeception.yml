@@ -22,3 +22,4 @@ settings:
     colors: true
     report_useless_tests: true
     error_level: E_ALL
+    convert_deprecations_to_exceptions: true

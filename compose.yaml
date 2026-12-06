@@ -11,3 +11,4 @@ services:
             - APP_ENV=dev
             - APP_DEBUG=true
             - FRANKENPHP_CONFIG=
+            - SYMFONY_DEPRECATIONS_HELPER=max[total]=0
