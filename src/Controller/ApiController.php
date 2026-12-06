@@ -43,13 +43,8 @@ final readonly class ApiController
     #[Cache(smaxage: 300, mustRevalidate: true)]
     public function getStreams(string $radioName): array
     {
-        try {
-            $radioClass = $this->getRadioClass($radioName);
-        } catch (InvalidArgumentException $e) {
-            throw new NotFoundHttpException($e->getMessage(), $e);
-        }
-
-        return $radioClass->getAvailableStreams();
+        return $this->getRadioClass($radioName)
+            ->getAvailableStreams();
     }
 
     #[Route('/api/radios/{radioName}/streams/{streamName}', methods: ['GET'], format: 'json')]
@@ -67,7 +62,7 @@ final readonly class ApiController
     private function getRadioClass(string $radioName): AbstractRadioStream
     {
         if (!$this->radios->has($radioName)) {
-            throw new InvalidArgumentException('Invalid radio name given: '.$radioName);
+            throw new NotFoundHttpException('Invalid radio name given: '.$radioName);
         }
 
         return $this->radios->get($radioName);
