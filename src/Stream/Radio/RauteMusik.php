@@ -152,7 +152,7 @@ final class RauteMusik extends AbstractRadioStream
 
         $startTime = $currentShow['start_time'] ?? null;
         $endTime = $currentShow['end_time'] ?? null;
-        if (is_string($startTime) && is_string($endTime)) {
+        if (is_string($startTime) && '' !== $startTime && is_string($endTime) && '' !== $endTime) {
             $streamInfo->showStartTime = new DateTimeImmutable($startTime);
             $streamInfo->showEndTime = new DateTimeImmutable($endTime);
         }
@@ -162,7 +162,7 @@ final class RauteMusik extends AbstractRadioStream
         }
 
         if (
-            !is_array($currentShow['moderator'])
+            !is_array($currentShow['moderator'] ?? null)
             || !is_string($currentShow['moderator']['username'] ?? null)
         ) {
             return;

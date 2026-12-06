@@ -47,7 +47,7 @@ final class RadioGalaxy extends AbstractRadioStream
     {
         $data = $this->httpDataFetcher->getJsonData(self::INFO_URL);
 
-        if (!is_array($data[37])) {
+        if (!is_array($data[37] ?? null)) {
             return;
         }
 
@@ -65,7 +65,7 @@ final class RadioGalaxy extends AbstractRadioStream
             }
         }
 
-        if (!is_array($data['show'])) {
+        if (!is_array($data['show'] ?? null)) {
             return;
         }
 
