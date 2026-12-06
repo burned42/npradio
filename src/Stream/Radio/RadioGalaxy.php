@@ -13,29 +13,15 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 final class RadioGalaxy extends AbstractRadioStream
 {
     private const string RADIO_NAME = 'Radio Galaxy';
-
-    private const string MITTELFRANKEN = 'Radio Galaxy Mittelfranken';
-    /** @var string[] */
-    private const array AVAILABLE_STREAMS = [
-        self::MITTELFRANKEN,
-    ];
-    /** @var string[] */
-    private const array HOMEPAGE_URLS = [
-        self::MITTELFRANKEN => 'https://mittelfranken.radiogalaxy.de/',
-    ];
-    /** @var string[] */
-    private const array STREAM_URLS = [
-        self::MITTELFRANKEN => 'https://live.galaxy-mittelfranken.de/galaxy-mittelfranken.mp3',
-    ];
-    /** @var string[] */
-    private const array INFO_URLS_BY_STREAM = [
-        self::MITTELFRANKEN => 'https://mittelfranken.radiogalaxy.de/cache/playlists/all-channels.json',
-    ];
+    private const string STREAM_NAME = 'Radio Galaxy Mittelfranken';
+    private const string HOMEPAGE_URL = 'https://mittelfranken.radiogalaxy.de/';
+    private const string STREAM_URL = 'https://live.galaxy-mittelfranken.de/galaxy-mittelfranken.mp3';
+    private const string INFO_URL = 'https://mittelfranken.radiogalaxy.de/cache/playlists/all-channels.json';
 
     #[Override]
     public function getAvailableStreams(): array
     {
-        return self::AVAILABLE_STREAMS;
+        return [self::STREAM_NAME];
     }
 
     #[Override]
@@ -47,20 +33,19 @@ final class RadioGalaxy extends AbstractRadioStream
     #[Override]
     protected function getHomepageUrl(string $streamName): string
     {
-        return self::HOMEPAGE_URLS[$streamName];
+        return self::HOMEPAGE_URL;
     }
 
     #[Override]
     protected function getStreamUrl(string $streamName): string
     {
-        return self::STREAM_URLS[$streamName];
+        return self::STREAM_URL;
     }
 
     #[Override]
     protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
-        $url = self::INFO_URLS_BY_STREAM[$streamInfo->streamName];
-        $data = $this->getHttpDataFetcher()->getJsonData($url);
+        $data = $this->getHttpDataFetcher()->getJsonData(self::INFO_URL);
 
         if (!is_array($data[37])) {
             return;
