@@ -7,10 +7,6 @@
     --dark: #1a1a1a;
 }
 
-#stream_infos {
-    padding-top: var(--bs-gutter-y);
-}
-
 body {
     background-color: black;
 }
