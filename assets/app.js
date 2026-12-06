@@ -120,19 +120,9 @@ function showSettings()
     document.getElementById('stream_infos').classList.add('d-none');
     clearInterval(updateInterval);
 
-    const preselectStreams = [];
-    const otherStreams = availableStreams.slice();
-    for (let i = 0; i < localStreamSelection.length; i++) {
-        const localStreamData = localStreamSelection[i];
-        for (let j = otherStreams.length - 1; j >= 0; j--) {
-            let streamData = otherStreams[j];
-            if (localStreamData[0] === streamData[0] && localStreamData[1] === streamData[1]) {
-                preselectStreams.push(localStreamData);
-                otherStreams.splice(j, 1);
-                break;
-            }
-        }
-    }
+    const sameStream = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const preselectStreams = localStreamSelection.filter(stream => availableStreams.some(available => sameStream(stream, available)));
+    const otherStreams = availableStreams.filter(available => !localStreamSelection.some(stream => sameStream(available, stream)));
 
     const settingsTemplate = document.getElementById('settings_template');
     const settingsElement = document.importNode(settingsTemplate.content, true);
