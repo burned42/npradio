@@ -27,9 +27,8 @@ function playStream(e, streamUrl, radioName, streamName)
     const wasPaused = streamPlayer.paused;
     streamPlayer.pause();
 
-    if (streamPlayerSrc.getAttribute('src') !== streamUrl || wasPaused === true) {
-        streamPlayerSrc.setAttribute('src', streamUrl);
-        streamPlayer.load();
+    if (streamPlayer.getAttribute('src') !== streamUrl || wasPaused === true) {
+        streamPlayer.src = streamUrl;
 
         streamPlayer.onpause = () => {
             e.className = 'btn btn-dark';
@@ -200,7 +199,7 @@ function handleKeyPress(event) {
     if (event.key === ' ') {
         event.preventDefault();
         if (streamPlayer.paused) {
-            if (streamPlayerSrc.getAttribute('src')) {
+            if (streamPlayer.getAttribute('src')) {
                 streamPlayer.play();
             }
         } else {
@@ -246,7 +245,6 @@ let radioStreams = [];
 let updateInterval = null;
 
 const streamPlayer = document.getElementById('stream_player');
-const streamPlayerSrc = document.getElementById('stream_player_src');
 
 window.addEventListener('load', () => {
     setAvailableRadioStreams();
