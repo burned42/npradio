@@ -122,12 +122,13 @@ final class MetalOnly extends AbstractRadioStream
         $found = false;
         $startTime = null;
         $endTime = null;
-        for ($i = 0; $i < $nodeList->length; ++$i) {
+        foreach ($nodeList as $i => $node) {
             // the time table starts at 14:00 so the first row (0) represents 14:00
             $currentHour = (14 + $i) % 24;
-            $node = $nodeList->item($i)
-                ?? throw new RuntimeException('could not get Element for parsing the moderator');
-            $item = $node->firstChild
+            if (!$node instanceof Element) {
+                throw new RuntimeException('could not get Element for parsing the moderator');
+            }
+            $item = $node->firstElementChild
                 ?? throw new RuntimeException('did not find expected child Element');
             $moderator = $item->textContent;
 
@@ -144,8 +145,7 @@ final class MetalOnly extends AbstractRadioStream
             }
 
             if (
-                $item instanceof Element
-                && $item->classList->contains('nowonair')
+                $item->classList->contains('nowonair')
                 && !in_array(trim($moderator ?? ''), ['', 'MetalHead'], true)
             ) {
                 $found = true;
