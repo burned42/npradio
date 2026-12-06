@@ -16,8 +16,11 @@ body {
 }
 
 .card, .card-header, .card-footer, .navbar, .selectable_stream {
-    background-color: var(--dark);
     border-style: none;
+}
+
+.card, .navbar, .selectable_stream {
+    background-color: var(--dark);
 }
 
 a {
