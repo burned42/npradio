@@ -35,4 +35,12 @@
     <rule ref="PSR2.Methods.MethodDeclaration.Underscore">
         <exclude-pattern>tests/</exclude-pattern>
     </rule>
+
+    <!-- Workaround until PHP_CodeSniffer supports PHP 8.4 property hooks: https://github.com/PHPCSStandards/PHP_CodeSniffer/issues/734 -->
+    <rule ref="PSR2.Classes.PropertyDeclaration.Multiple">
+        <exclude-pattern>src/Stream/StreamInfo\.php$</exclude-pattern>
+    </rule>
+    <rule ref="PSR2.Classes.PropertyDeclaration.ScopeMissing">
+        <exclude-pattern>src/Stream/StreamInfo\.php$</exclude-pattern>
+    </rule>
 </ruleset>
