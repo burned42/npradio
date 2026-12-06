@@ -14,6 +14,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Service\ServiceProviderInterface;
 
+#[Route('/api/radios', methods: ['GET'], format: 'json')]
 #[Serialize]
 final readonly class ApiController
 {
@@ -29,7 +30,7 @@ final readonly class ApiController
     /**
      * @return string[]
      */
-    #[Route('/api/radios', methods: ['GET'], format: 'json')]
+    #[Route]
     #[Cache(smaxage: 300, mustRevalidate: true)]
     public function getRadioNames(): array
     {
@@ -39,7 +40,7 @@ final readonly class ApiController
     /**
      * @return string[]
      */
-    #[Route('/api/radios/{radioName}/streams', methods: ['GET'], format: 'json')]
+    #[Route('/{radioName}/streams')]
     #[Cache(smaxage: 300, mustRevalidate: true)]
     public function getStreams(string $radioName): array
     {
@@ -47,7 +48,7 @@ final readonly class ApiController
             ->getAvailableStreams();
     }
 
-    #[Route('/api/radios/{radioName}/streams/{streamName}', methods: ['GET'], format: 'json')]
+    #[Route('/{radioName}/streams/{streamName}')]
     #[Cache(smaxage: 30, mustRevalidate: true)]
     public function getStreamInfo(string $radioName, string $streamName): StreamInfo
     {
