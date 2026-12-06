@@ -106,7 +106,6 @@ final class MetalOnly extends AbstractRadioStream
 
         $songInfo = $dom->querySelector('div.boxx.onair > div.data > div.streaminfo > span.track > span')
             ->textContent ?? '';
-        $matches = [];
         if (preg_match('/^(.*) - (.*)$/', $songInfo, $matches)) {
             $streamInfo->artist = trim($matches[1]);
             $streamInfo->track = trim($matches[2]);
@@ -146,8 +145,7 @@ final class MetalOnly extends AbstractRadioStream
 
             if (
                 $item instanceof Element
-                && $item->hasAttribute('class')
-                && 'nowonair' === trim($item->getAttribute('class') ?? '')
+                && $item->classList->contains('nowonair')
                 && !in_array(trim($moderator ?? ''), ['', 'MetalHead'], true)
             ) {
                 $found = true;
