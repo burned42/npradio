@@ -35,24 +35,24 @@ final readonly class StreamInfoCommand
         #[Argument]
         ?string $streamName,
     ): int {
-        $radios = $this->getRadioStreamsFromInput($radioName, $streamName);
+        $streamsByRadio = $this->getRadioStreamsFromInput($radioName, $streamName);
 
         $outputStyle = new OutputFormatterStyle('#3daee9');
         $io->getFormatter()->setStyle('info', $outputStyle);
         $io->getFormatter()->setStyle('comment', $outputStyle);
 
-        foreach ($radios as $radioName => $streams) {
-            $io->section($radioName);
+        foreach ($streamsByRadio as $currentRadioName => $streams) {
+            $io->section($currentRadioName);
 
-            $radioStream = $this->getRadioClass($radioName);
+            $radioStream = $this->getRadioClass($currentRadioName);
             $info = [];
-            foreach ($streams as $streamName) {
+            foreach ($streams as $currentStreamName) {
                 if ([] !== $info) {
                     $info[] = new TableSeparator();
                 }
-                $info[] = $streamName;
+                $info[] = $currentStreamName;
 
-                $streamInfo = $radioStream->getStreamInfo($streamName);
+                $streamInfo = $radioStream->getStreamInfo($currentStreamName);
 
                 $artist = $streamInfo->artist ?? 'n/a';
                 $track = $streamInfo->track ?? 'n/a';

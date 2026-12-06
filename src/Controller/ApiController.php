@@ -7,23 +7,22 @@ namespace App\Controller;
 use App\Stream\AbstractRadioStream;
 use App\Stream\StreamInfo;
 use InvalidArgumentException;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\HttpKernel\Attribute\Cache;
 use Symfony\Component\HttpKernel\Attribute\Serialize;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Service\ServiceProviderInterface;
 
-use function Sentry\captureException;
-
-final class ApiController extends AbstractController
+#[Serialize]
+final readonly class ApiController
 {
     /**
      * @param ServiceProviderInterface<AbstractRadioStream> $radios
      */
     public function __construct(
         #[AutowireLocator(AbstractRadioStream::class)]
-        private readonly ServiceProviderInterface $radios,
+        private ServiceProviderInterface $radios,
     ) {
     }
 
@@ -32,7 +31,6 @@ final class ApiController extends AbstractController
      */
     #[Route('/api/radios', methods: ['GET'], format: 'json')]
     #[Cache(smaxage: 300, mustRevalidate: true)]
-    #[Serialize]
     public function getRadioNames(): array
     {
         return array_keys($this->radios->getProvidedServices());
@@ -43,15 +41,12 @@ final class ApiController extends AbstractController
      */
     #[Route('/api/radios/{radioName}/streams', methods: ['GET'], format: 'json')]
     #[Cache(smaxage: 300, mustRevalidate: true)]
-    #[Serialize]
     public function getStreams(string $radioName): array
     {
         try {
             $radioClass = $this->getRadioClass($radioName);
         } catch (InvalidArgumentException $e) {
-            captureException($e);
-
-            throw $this->createNotFoundException($e->getMessage());
+            throw new NotFoundHttpException($e->getMessage(), $e);
         }
 
         return $radioClass->getAvailableStreams();
@@ -59,16 +54,13 @@ final class ApiController extends AbstractController
 
     #[Route('/api/radios/{radioName}/streams/{streamName}', methods: ['GET'], format: 'json')]
     #[Cache(smaxage: 30, mustRevalidate: true)]
-    #[Serialize]
     public function getStreamInfo(string $radioName, string $streamName): StreamInfo
     {
         try {
             return $this->getRadioClass($radioName)
                 ->getStreamInfo($streamName);
         } catch (InvalidArgumentException $e) {
-            captureException($e);
-
-            throw $this->createNotFoundException($e->getMessage());
+            throw new NotFoundHttpException($e->getMessage(), $e);
         }
     }
 
