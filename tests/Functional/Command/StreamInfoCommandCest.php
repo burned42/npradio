@@ -13,7 +13,11 @@ final class StreamInfoCommandCest
 {
     #[Examples([], ['Metal Only', 'RauteMusik Club', 'HouseTime.FM'], [])]
     #[Examples(['radio-name' => 'TechnoBase.FM'], ['HouseTime.FM', 'HardBase.FM'], ['Metal Only', 'RauteMusik'])]
-    #[Examples(['radio-name' => 'TechnoBase.FM', 'stream-name' => 'HouseTime.FM'], ['HouseTime.FM'], ['HardBase.FM', 'RauteMusik'])]
+    #[Examples(
+        ['radio-name' => 'TechnoBase.FM', 'stream-name' => 'HouseTime.FM'],
+        ['HouseTime.FM'],
+        ['HardBase.FM', 'RauteMusik'],
+    )]
     public function testCommand(FunctionalTester $I, Example $example): void
     {
         $output = $I->runSymfonyConsoleCommand('app:stream-info', $example[0]);
