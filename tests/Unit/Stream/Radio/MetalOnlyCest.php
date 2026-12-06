@@ -15,43 +15,9 @@ use Tests\Support\UnitTester;
 
 final class MetalOnlyCest
 {
-    private HttpDataFetcherInterface $httpDataFetcher;
-    private HttpDataFetcherInterface $httpDataFetcherNotOnAir;
-    private HttpDataFetcherInterface $httpDataFetcherOnAir;
-
-    public function _before(): void
-    {
-        $httpDataFetcher = Stub::makeEmpty(
-            HttpDataFetcherInterface::class,
-            ['getHtmlDom' => static fn () => HTMLDocument::createFromFile(
-                __DIR__.'/../../TestSamples/MetalOnlySample.html',
-                LIBXML_NOERROR,
-            )],
-        );
-        $this->httpDataFetcher = $httpDataFetcher;
-
-        $httpDataFetcherNotOnAir = Stub::makeEmpty(
-            HttpDataFetcherInterface::class,
-            ['getHtmlDom' => static fn () => HTMLDocument::createFromFile(
-                __DIR__.'/../../TestSamples/MetalOnlySampleNotOnAir.html',
-                LIBXML_NOERROR,
-            )],
-        );
-        $this->httpDataFetcherNotOnAir = $httpDataFetcherNotOnAir;
-
-        $httpDataFetcherOnAir = Stub::makeEmpty(
-            HttpDataFetcherInterface::class,
-            ['getHtmlDom' => static fn () => HTMLDocument::createFromFile(
-                __DIR__.'/../../TestSamples/MetalOnlySampleOnAir.html',
-                LIBXML_NOERROR,
-            )],
-        );
-        $this->httpDataFetcherOnAir = $httpDataFetcherOnAir;
-    }
-
     public function canInstantiate(UnitTester $I): void
     {
-        $mo = new MetalOnly($this->httpDataFetcher);
+        $mo = new MetalOnly($this->createFetcher());
 
         $I->assertInstanceOf(MetalOnly::class, $mo);
     }
@@ -63,12 +29,12 @@ final class MetalOnlyCest
 
     public function testStreamsSet(UnitTester $I): void
     {
-        $I->assertNotEmpty(new MetalOnly($this->httpDataFetcher)->getAvailableStreams());
+        $I->assertNotEmpty(new MetalOnly($this->createFetcher())->getAvailableStreams());
     }
 
     public function testGetStreamInfo(UnitTester $I): void
     {
-        $mo = new MetalOnly($this->httpDataFetcher);
+        $mo = new MetalOnly($this->createFetcher());
 
         foreach ($mo->getAvailableStreams() as $streamName) {
             $info = $mo->getStreamInfo($streamName);
@@ -83,7 +49,7 @@ final class MetalOnlyCest
 
     public function testGetInfoOnAir(UnitTester $I): void
     {
-        $mo = new MetalOnly($this->httpDataFetcherOnAir);
+        $mo = new MetalOnly($this->createFetcher('MetalOnlySampleOnAir.html'));
 
         foreach ($mo->getAvailableStreams() as $streamName) {
             $info = $mo->getStreamInfo($streamName);
@@ -99,7 +65,7 @@ final class MetalOnlyCest
 
     public function testGetInfoNotOnAir(UnitTester $I): void
     {
-        $mo = new MetalOnly($this->httpDataFetcherNotOnAir);
+        $mo = new MetalOnly($this->createFetcher('MetalOnlySampleNotOnAir.html'));
 
         foreach ($mo->getAvailableStreams() as $streamName) {
             $info = $mo->getStreamInfo($streamName);
@@ -133,5 +99,16 @@ final class MetalOnlyCest
         $streamInfo = $s->getStreamInfo($streamName);
 
         $I->assertSame($streamName, $streamInfo->streamName);
+    }
+
+    private function createFetcher(string $sampleFile = 'MetalOnlySample.html'): HttpDataFetcherInterface
+    {
+        return Stub::makeEmpty(
+            HttpDataFetcherInterface::class,
+            ['getHtmlDom' => static fn () => HTMLDocument::createFromFile(
+                __DIR__.'/../../TestSamples/'.$sampleFile,
+                LIBXML_NOERROR,
+            )],
+        );
     }
 }
