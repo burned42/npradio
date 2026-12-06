@@ -84,7 +84,7 @@ final class RauteMusikCest
         );
         $s = new RauteMusik($httpDataFetcher);
 
-        $streamName = $s->getAvailableStreams()[0];
+        $streamName = array_first($s->getAvailableStreams());
 
         $streamInfo = $s->getStreamInfo($streamName);
 
@@ -111,7 +111,7 @@ final class RauteMusikCest
         );
         $s = new RauteMusik($httpDataFetcher);
 
-        $streamName = $s->getAvailableStreams()[0];
+        $streamName = array_first($s->getAvailableStreams());
 
         $streamInfo = $s->getStreamInfo($streamName);
 

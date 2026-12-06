@@ -40,7 +40,7 @@ final class ApiCest
     {
         $radioName = TechnoBase::getRadioName();
         $tb = $I->grabService(TechnoBase::class);
-        $streamName = $tb->getAvailableStreams()[0];
+        $streamName = array_first($tb->getAvailableStreams());
 
         $I->sendGET('radios/'.$radioName.'/streams/'.$streamName);
         $I->seeResponseCodeIs(HttpCode::OK);

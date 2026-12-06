@@ -79,7 +79,7 @@ final class SlayRadioCest
         }]);
         $s = new SlayRadio($httpDataFetcher);
 
-        $streamName = $s->getAvailableStreams()[0];
+        $streamName = array_first($s->getAvailableStreams());
 
         $streamInfo = $s->getStreamInfo($streamName);
 

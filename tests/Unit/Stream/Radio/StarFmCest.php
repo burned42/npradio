@@ -79,7 +79,7 @@ final class StarFmCest
         }]);
         $s = new StarFm($httpDataFetcher);
 
-        $streamName = $s->getAvailableStreams()[0];
+        $streamName = array_first($s->getAvailableStreams());
 
         $streamInfo = $s->getStreamInfo($streamName);
 
