@@ -116,5 +116,9 @@ final class RauteMusikCest
         $streamInfo = $s->getStreamInfo($streamName);
 
         $I->assertSame($streamName, $streamInfo->streamName);
+        $I->assertIsString($streamInfo->track);
+        $I->assertIsString($streamInfo->artist);
+        $I->assertNull($streamInfo->show);
+        $I->assertNull($streamInfo->moderator);
     }
 }
