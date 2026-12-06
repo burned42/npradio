@@ -184,21 +184,18 @@ function showStreamInfo()
 function setAvailableRadioStreams()
 {
     fetch('/api/radios')
-        .then(data => data.json())
-        .then(radios => {
-            let allStreams = [];
-            radios.map(async radio => {
-                fetch('/api/radios/' + radio + '/streams')
-                    .then(data => data.json())
-                    .then(streams => {
-                        streams.map(async stream => {
-                            allStreams.push([radio, stream]);
-                        });
-                    });
-            });
-
-            availableStreams = allStreams;
-        });
+        .then(response => response.ok ? response.json() : Promise.reject())
+        .then(radios => Promise.all(
+            radios.map(radio =>
+                fetch('/api/radios/' + encodeURIComponent(radio) + '/streams')
+                    .then(response => response.ok ? response.json() : [])
+                    .then(streams => streams.map(stream => [radio, stream]))
+            )
+        ))
+        .then(streamGroups => {
+            availableStreams = streamGroups.flat();
+        })
+        .catch(() => {});
 }
 
 function setUpdateInterval()

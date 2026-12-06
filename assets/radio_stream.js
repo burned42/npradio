@@ -4,7 +4,7 @@ export default class RadioStream {
     constructor(radioName, streamName, initializePlaying, playStreamFn)
     {
         this.playStreamFn = playStreamFn;
-        this.streamInfoUrl = '/api/radios/' + radioName + '/streams/' + streamName;
+        this.streamInfoUrl = '/api/radios/' + encodeURIComponent(radioName) + '/streams/' + encodeURIComponent(streamName);
         this.requestRunning = false;
 
         const cardContainer = document.importNode(this.template.content, true);
@@ -24,12 +24,12 @@ export default class RadioStream {
         this.updateStreamInfoDom = this.updateStreamInfoDom.bind(this);
     }
 
-    async update()
+    update()
     {
         if (this.requestRunning === false) {
             this.requestRunning = true;
             fetch(this.streamInfoUrl)
-                .then(response => response.json())
+                .then(response => response.ok ? response.json() : Promise.reject())
                 .then(data => this.updateStreamInfoDom(data))
                 .catch(() => {})
                 .finally(() => this.requestRunning = false);
