@@ -55,11 +55,7 @@ final class HttpDataFetcherCest
     {
         $httpDataFetcher = new HttpDataFetcher(
             new MockHttpClient(
-                new MockResponse(
-                    file_get_contents(
-                        'file://'.__DIR__.'/../TestSamples/JsonExample.json'
-                    )
-                )
+                MockResponse::fromFile(__DIR__.'/../TestSamples/JsonExample.json')
             ),
             $this->cache,
             $this->slugger
@@ -90,11 +86,7 @@ final class HttpDataFetcherCest
     {
         $httpDataFetcher = new HttpDataFetcher(
             new MockHttpClient(
-                new MockResponse(
-                    file_get_contents(
-                        'file://'.__DIR__.'/../TestSamples/TechnoBaseSample.xml'
-                    )
-                )
+                MockResponse::fromFile(__DIR__.'/../TestSamples/TechnoBaseSample.xml')
             ),
             $this->cache,
             $this->slugger
@@ -110,11 +102,7 @@ final class HttpDataFetcherCest
     {
         $httpDataFetcher = new HttpDataFetcher(
             new MockHttpClient(
-                new MockResponse(
-                    file_get_contents(
-                        'file://'.__DIR__.'/../TestSamples/TechnoBaseSampleBroken.xml'
-                    )
-                )
+                MockResponse::fromFile(__DIR__.'/../TestSamples/TechnoBaseSampleBroken.xml')
             ),
             $this->cache,
             $this->slugger
@@ -130,11 +118,7 @@ final class HttpDataFetcherCest
     {
         $httpDataFetcher = new HttpDataFetcher(
             new MockHttpClient(
-                new MockResponse(
-                    file_get_contents(
-                        'file://'.__DIR__.'/../TestSamples/MetalOnlySampleNotOnAir.html'
-                    )
-                )
+                MockResponse::fromFile(__DIR__.'/../TestSamples/MetalOnlySampleNotOnAir.html')
             ),
             $this->cache,
             $this->slugger
@@ -150,11 +134,7 @@ final class HttpDataFetcherCest
     {
         $httpDataFetcher = new HttpDataFetcher(
             new MockHttpClient(
-                new MockResponse(
-                    file_get_contents(
-                        'file://'.__DIR__.'/../TestSamples/Empty.html'
-                    )
-                )
+                MockResponse::fromFile(__DIR__.'/../TestSamples/Empty.html')
             ),
             $this->cache,
             $this->slugger
