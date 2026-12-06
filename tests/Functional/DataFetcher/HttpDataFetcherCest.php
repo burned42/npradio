@@ -15,14 +15,7 @@ final class HttpDataFetcherCest
 {
     public function testJsonResponsesGetCached(FunctionalTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient([
-                new MockResponse('["foobar"]'),
-                new MockResponse('["meep"]'),
-            ]),
-            $I->grabService(CacheInterface::class),
-            $I->grabService(SluggerInterface::class)
-        );
+        $httpDataFetcher = $this->createFetcher($I, '["foobar"]', '["meep"]');
 
         $I->assertEquals(['foobar'], $httpDataFetcher->getJsonData('https://example.com/json'));
         $I->assertEquals(['foobar'], $httpDataFetcher->getJsonData('https://example.com/json'));
@@ -30,13 +23,10 @@ final class HttpDataFetcherCest
 
     public function testXmlResponsesGetCached(FunctionalTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient([
-                new MockResponse('<root><item>foobar</item></root>'),
-                new MockResponse('<root><item>meep</item></root>'),
-            ]),
-            $I->grabService(CacheInterface::class),
-            $I->grabService(SluggerInterface::class)
+        $httpDataFetcher = $this->createFetcher(
+            $I,
+            '<root><item>foobar</item></root>',
+            '<root><item>meep</item></root>',
         );
 
         $first = $httpDataFetcher->getXmlDom('https://example.com/xml');
@@ -48,19 +38,24 @@ final class HttpDataFetcherCest
 
     public function testHtmlResponsesGetCached(FunctionalTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient([
-                new MockResponse('<p>foobar</p>'),
-                new MockResponse('<p>meep</p>'),
-            ]),
-            $I->grabService(CacheInterface::class),
-            $I->grabService(SluggerInterface::class)
-        );
+        $httpDataFetcher = $this->createFetcher($I, '<p>foobar</p>', '<p>meep</p>');
 
         $first = $httpDataFetcher->getHtmlDom('https://example.com/html');
         $second = $httpDataFetcher->getHtmlDom('https://example.com/html');
 
         $I->assertSame('foobar', $first->querySelector('p')?->textContent);
         $I->assertSame('foobar', $second->querySelector('p')?->textContent);
+    }
+
+    private function createFetcher(FunctionalTester $I, string ...$responses): HttpDataFetcher
+    {
+        return new HttpDataFetcher(
+            new MockHttpClient(array_map(
+                static fn (string $body): MockResponse => new MockResponse($body),
+                $responses,
+            )),
+            $I->grabService(CacheInterface::class),
+            $I->grabService(SluggerInterface::class),
+        );
     }
 }
