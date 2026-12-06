@@ -7,5 +7,9 @@
 # To list all registered routes, run the following command:
 #   bin/console debug:router
 
+homepage:
+    path: /
+    template: homepage/index.html.twig
+
 controllers:
     resource: routing.controllers
