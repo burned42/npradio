@@ -31,11 +31,7 @@ final class HttpDataFetcherCest
 
     public function testCanInstantiate(UnitTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient(),
-            $this->cache,
-            $this->slugger
-        );
+        $httpDataFetcher = $this->createFetcher();
 
         $I->assertInstanceOf(HttpDataFetcherInterface::class, $httpDataFetcher);
         $I->assertInstanceOf(HttpDataFetcher::class, $httpDataFetcher);
@@ -43,12 +39,8 @@ final class HttpDataFetcherCest
 
     public function testGetJsonData(UnitTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient(
-                MockResponse::fromFile(__DIR__.'/../TestSamples/JsonExample.json')
-            ),
-            $this->cache,
-            $this->slugger
+        $httpDataFetcher = $this->createFetcher(
+            MockResponse::fromFile(__DIR__.'/../TestSamples/JsonExample.json'),
         );
 
         $expected = ['foo' => ['bar', 'baz']];
@@ -59,11 +51,8 @@ final class HttpDataFetcherCest
 
     public function testGetJsonDataExceptionOnError(UnitTester $I): void
     {
-        $callback = fn () => throw new RuntimeException('test');
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient($callback),
-            $this->cache,
-            $this->slugger
+        $httpDataFetcher = $this->createFetcher(
+            static fn () => throw new RuntimeException('test'),
         );
 
         $I->expectThrowable(
@@ -74,12 +63,8 @@ final class HttpDataFetcherCest
 
     public function testGetXmlDom(UnitTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient(
-                MockResponse::fromFile(__DIR__.'/../TestSamples/TechnoBaseSample.xml')
-            ),
-            $this->cache,
-            $this->slugger
+        $httpDataFetcher = $this->createFetcher(
+            MockResponse::fromFile(__DIR__.'/../TestSamples/TechnoBaseSample.xml'),
         );
 
         $I->assertInstanceOf(
@@ -90,12 +75,8 @@ final class HttpDataFetcherCest
 
     public function testExceptionOnBrokenXml(UnitTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient(
-                MockResponse::fromFile(__DIR__.'/../TestSamples/TechnoBaseSampleBroken.xml')
-            ),
-            $this->cache,
-            $this->slugger
+        $httpDataFetcher = $this->createFetcher(
+            MockResponse::fromFile(__DIR__.'/../TestSamples/TechnoBaseSampleBroken.xml'),
         );
 
         $I->expectThrowable(
@@ -106,12 +87,8 @@ final class HttpDataFetcherCest
 
     public function testGetHtmlDom(UnitTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient(
-                MockResponse::fromFile(__DIR__.'/../TestSamples/MetalOnlySampleNotOnAir.html')
-            ),
-            $this->cache,
-            $this->slugger
+        $httpDataFetcher = $this->createFetcher(
+            MockResponse::fromFile(__DIR__.'/../TestSamples/MetalOnlySampleNotOnAir.html'),
         );
 
         $I->assertInstanceOf(
@@ -122,17 +99,22 @@ final class HttpDataFetcherCest
 
     public function testNoExceptionOnBrokenHtml(UnitTester $I): void
     {
-        $httpDataFetcher = new HttpDataFetcher(
-            new MockHttpClient(
-                MockResponse::fromFile(__DIR__.'/../TestSamples/Empty.html')
-            ),
-            $this->cache,
-            $this->slugger
+        $httpDataFetcher = $this->createFetcher(
+            MockResponse::fromFile(__DIR__.'/../TestSamples/Empty.html'),
         );
 
         $I->assertInstanceOf(
             HTMLDocument::class,
             $httpDataFetcher->getHtmlDom('https://www.metal-only.de/sendeplan.html')
+        );
+    }
+
+    private function createFetcher(callable|MockResponse|null $response = null): HttpDataFetcher
+    {
+        return new HttpDataFetcher(
+            new MockHttpClient($response),
+            $this->cache,
+            $this->slugger,
         );
     }
 }
