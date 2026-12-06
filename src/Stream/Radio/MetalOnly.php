@@ -48,7 +48,7 @@ final class MetalOnly extends AbstractRadioStream
     #[Override]
     protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
-        $dom = $this->getHttpDataFetcher()->getHtmlDom(self::URL.self::URL_INFO_PATH);
+        $dom = $this->httpDataFetcher->getHtmlDom(self::URL.self::URL_INFO_PATH);
 
         $onairText = $dom->querySelector('div.boxx.onair > div.headline')
             ?->textContent;

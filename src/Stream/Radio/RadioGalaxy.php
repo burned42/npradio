@@ -45,7 +45,7 @@ final class RadioGalaxy extends AbstractRadioStream
     #[Override]
     protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
-        $data = $this->getHttpDataFetcher()->getJsonData(self::INFO_URL);
+        $data = $this->httpDataFetcher->getJsonData(self::INFO_URL);
 
         if (!is_array($data[37])) {
             return;

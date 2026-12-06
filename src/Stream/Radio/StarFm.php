@@ -57,7 +57,7 @@ final class StarFm extends AbstractRadioStream
     protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
         $url = self::STREAM_INFO_BASE_URL.self::STREAM_INFO_URL_PATHS[$streamInfo->streamName];
-        $data = $this->getHttpDataFetcher()->getJsonData($url);
+        $data = $this->httpDataFetcher->getJsonData($url);
 
         $track = $data['song'] ?? null;
         if (is_string($track)) {

@@ -68,7 +68,7 @@ final class TechnoBase extends AbstractRadioStream
     #[Override]
     protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
-        $dom = $this->getHttpDataFetcher()->getXmlDom(self::URL);
+        $dom = $this->httpDataFetcher->getXmlDom(self::URL);
 
         $streamInfoNode = null;
 

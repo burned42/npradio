@@ -45,7 +45,7 @@ final class SlayRadio extends AbstractRadioStream
     protected function populateStreamInfo(StreamInfo $streamInfo): void
     {
         $url = self::URL.self::API_PATH;
-        $data = $this->getHttpDataFetcher()->getJsonData($url);
+        $data = $this->httpDataFetcher->getJsonData($url);
 
         if (
             is_array($data['data'] ?? null)
