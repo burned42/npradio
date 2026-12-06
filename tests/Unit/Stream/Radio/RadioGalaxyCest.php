@@ -30,9 +30,9 @@ final class RadioGalaxyCest
 
     public function canInstantiate(UnitTester $I): void
     {
-        $starFm = new RadioGalaxy($this->httpDataFetcher);
+        $radioGalaxy = new RadioGalaxy($this->httpDataFetcher);
 
-        $I->assertInstanceOf(RadioGalaxy::class, $starFm);
+        $I->assertInstanceOf(RadioGalaxy::class, $radioGalaxy);
     }
 
     public function testRadioNameSet(UnitTester $I): void
