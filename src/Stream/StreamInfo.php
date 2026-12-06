@@ -7,7 +7,9 @@ namespace App\Stream;
 use DateTimeInterface;
 use JsonSerializable;
 use Override;
+use Symfony\Component\DependencyInjection\Attribute\Exclude;
 
+#[Exclude]
 final class StreamInfo implements JsonSerializable
 {
     public ?string $track = null;
