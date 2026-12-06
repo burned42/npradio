@@ -9,27 +9,19 @@ use Codeception\Example;
 use InvalidArgumentException;
 use Tests\Support\FunctionalTester;
 
-class StreamInfoCommandCest
+final class StreamInfoCommandCest
 {
-    #[Examples(null, null, ['Metal Only', 'RauteMusik Club', 'HouseTime.FM'], [])]
-    #[Examples('TechnoBase.FM', null, ['HouseTime.FM', 'HardBase.FM'], ['Metal Only', 'RauteMusik'])]
-    #[Examples('TechnoBase.FM', 'HouseTime.FM', ['HouseTime.FM'], ['HardBase.FM', 'RauteMusik'])]
+    #[Examples([], ['Metal Only', 'RauteMusik Club', 'HouseTime.FM'], [])]
+    #[Examples(['radio-name' => 'TechnoBase.FM'], ['HouseTime.FM', 'HardBase.FM'], ['Metal Only', 'RauteMusik'])]
+    #[Examples(['radio-name' => 'TechnoBase.FM', 'stream-name' => 'HouseTime.FM'], ['HouseTime.FM'], ['HardBase.FM', 'RauteMusik'])]
     public function testCommand(FunctionalTester $I, Example $example): void
     {
-        $parameters = [];
-        if (null !== $example[0]) {
-            $parameters['radio-name'] = $example[0];
-        }
-        if (null !== $example[1]) {
-            $parameters['stream-name'] = $example[1];
-        }
+        $output = $I->runSymfonyConsoleCommand('app:stream-info', $example[0]);
 
-        $output = $I->runSymfonyConsoleCommand('app:stream-info', $parameters);
-
-        foreach ($example[2] as $expectedOutput) {
+        foreach ($example[1] as $expectedOutput) {
             $I->assertStringContainsString($expectedOutput, $output);
         }
-        foreach ($example[3] as $unexpectedOutput) {
+        foreach ($example[2] as $unexpectedOutput) {
             $I->assertStringNotContainsString($unexpectedOutput, $output);
         }
     }
