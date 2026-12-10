@@ -108,9 +108,12 @@ final class MetalOnly extends AbstractRadioStream
             if (!$node instanceof Element) {
                 throw new RuntimeException('could not get Element for parsing the moderator');
             }
-            $item = $node->firstElementChild
-                ?? throw new RuntimeException('did not find expected child Element');
-            $moderator = $item->textContent;
+            $item = $node->firstElementChild;
+            // Unassigned schedule slots are rendered as <li>&nbsp;</li> without a child link.
+            if (!$item instanceof Element && '' !== trim(str_replace("\u{00A0}", '', $node->textContent ?? ''))) {
+                throw new RuntimeException('did not find expected child Element');
+            }
+            $moderator = $item?->textContent;
 
             // if moderator changed since last loop run
             if ($lastModerator !== $moderator) {
@@ -125,7 +128,8 @@ final class MetalOnly extends AbstractRadioStream
             }
 
             if (
-                $item->classList->contains('nowonair')
+                $item instanceof Element
+                && $item->classList->contains('nowonair')
                 && !in_array(trim($moderator ?? ''), ['', 'MetalHead'], true)
             ) {
                 $found = true;
