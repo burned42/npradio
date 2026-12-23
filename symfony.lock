@@ -85,9 +85,6 @@
     "guzzlehttp/psr7": {
         "version": "1.7.0"
     },
-    "jean85/pretty-package-versions": {
-        "version": "1.5.1"
-    },
     "justinrainbow/json-schema": {
         "version": "5.2.10"
     },

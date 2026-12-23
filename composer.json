@@ -11,7 +11,7 @@
         "ext-json": "*",
         "ext-libxml": "*",
         "ext-zend-opcache": "*",
-        "sentry/sentry-symfony": "^5",
+        "sentry/sentry-symfony": "^6",
         "symfony/asset": "8.2.*",
         "symfony/asset-mapper": "8.2.*",
         "symfony/cache": "8.2.*",
