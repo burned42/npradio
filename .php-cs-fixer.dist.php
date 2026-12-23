@@ -19,4 +19,5 @@ return new PhpCsFixer\Config()
         'global_namespace_import' => false,
     ])
     ->setFinder($finder)
+    ->setUnsupportedPhpVersionAllowed(true)
 ;
