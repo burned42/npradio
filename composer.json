@@ -4,7 +4,7 @@
     "type": "project",
     "license": "",
     "require": {
-        "php": "~8.5.0",
+        "php": "~8.6.0",
         "ext-ctype": "*",
         "ext-dom": "*",
         "ext-iconv": "*",
@@ -48,7 +48,7 @@
         },
         "sort-packages": true,
         "platform": {
-            "php": "8.5"
+            "php": "8.6"
         },
         "optimize-autoloader": true,
         "allow-plugins": {
@@ -76,6 +76,7 @@
         "paragonie/random_compat": "2.*",
         "symfony/polyfill-ctype": "*",
         "symfony/polyfill-iconv": "*",
+        "symfony/polyfill-php86": "*",
         "symfony/polyfill-php85": "*",
         "symfony/polyfill-php84": "*",
         "symfony/polyfill-php83": "*",

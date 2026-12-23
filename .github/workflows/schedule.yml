@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  PHP_VERSION: 8.5
+  PHP_VERSION: 8.6
 
 jobs:
   security-check:

@@ -91,9 +91,6 @@
     "justinrainbow/json-schema": {
         "version": "5.2.10"
     },
-    "myclabs/deep-copy": {
-        "version": "1.10.2"
-    },
     "nikic/php-parser": {
         "version": "v4.10.4"
     },
