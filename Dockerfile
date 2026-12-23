@@ -14,7 +14,7 @@ RUN apt-get update \
 
 COPY --from=ghcr.io/mlocati/install-php-extensions /usr/bin/install-php-extensions /usr/local/bin/
 COPY --from=composer /usr/bin/composer /usr/bin/composer
-RUN install-php-extensions apcu mbstring intl zip
+RUN install-php-extensions apcu intl mbstring zip
 
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY <<-EOF /usr/local/etc/php/conf.d/local.ini
